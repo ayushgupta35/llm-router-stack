@@ -1,0 +1,54 @@
+# Template rendered by scripts/install.sh into ~/litellm-router/config.yaml.
+# Change OLLAMA_MODEL before installation, or edit the rendered runtime config.
+#
+# `auto` is the stable model id that Cline uses. It points to one local Ollama
+# deployment today, while leaving room for additional local or cloud deployments.
+
+model_list:
+  - model_name: auto
+    litellm_params:
+      model: ollama_chat/__OLLAMA_MODEL__
+      api_base: http://127.0.0.1:11434
+      num_ctx: 16384
+      additional_drop_params: ["reasoning_effort", "thinking"]
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+  # Optional named alias for direct testing. Keep it aligned with the selected
+  # model tag if you enable it.
+  # - model_name: local-ollama
+  #   litellm_params:
+  #     model: ollama_chat/__OLLAMA_MODEL__
+  #     api_base: http://127.0.0.1:11434
+  #     num_ctx: 16384
+  #     input_cost_per_token: 0
+  #     output_cost_per_token: 0
+
+  # Optional OpenRouter/cloud placeholder. Put the key in the runtime .env and
+  # uncomment only when cloud routing is intentionally enabled.
+  # - model_name: cloud-strong
+  #   litellm_params:
+  #     model: openrouter/deepseek/deepseek-chat
+  #     api_key: os.environ/OPENROUTER_API_KEY
+
+# Optional fallback/complexity-routing placeholder:
+# router_settings:
+#   routing_strategy: simple-shuffle
+#   num_retries: 1
+#   fallbacks:
+#     - auto: ["cloud-strong"]
+#   context_window_fallbacks:
+#     - auto: ["cloud-strong"]
+# For complexity routing, use multiple deployments with model_name `auto` or
+# LiteLLM's auto_router/complexity-router features after validating the policy.
+
+litellm_settings:
+  drop_params: true
+  request_timeout: 900
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  # Exact raw request rows expire after 90 days. Daily aggregate tables remain.
+  maximum_spend_logs_retention_period: "90d"
+  maximum_spend_logs_retention_interval: "1d"

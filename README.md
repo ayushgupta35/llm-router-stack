@@ -1,0 +1,136 @@
+# Local LiteLLM + Ollama stack
+
+This repository packages a reproducible macOS stack for routing Cline requests
+through LiteLLM to one local Ollama model, with PostgreSQL-backed LiteLLM
+usage logging. The stable model id exposed to clients is `auto`; the installer
+renders it to the selected Ollama model tag.
+
+This repository intentionally contains no secrets, model files, PostgreSQL
+data, virtual environments, logs, or machine-specific launchd paths.
+
+## Quick start
+
+Prerequisites:
+
+- macOS with a logged-in user session.
+- Homebrew.
+- Python 3.11 or newer available as `python3`.
+- Ollama installed or permission to let the installer install it.
+- VS Code with Cline.
+
+Install and start:
+
+```bash
+git clone <your-future-repository-url> litellm-ollama-stack
+cd litellm-ollama-stack
+./scripts/install.sh
+```
+
+The installer creates the runtime directory `~/litellm-router`, generates a
+runtime-only LiteLLM master key if needed, creates a local PostgreSQL database,
+installs the pinned LiteLLM version in a virtualenv, renders launchd plists,
+and starts the services. It preserves an existing runtime `.env` and refuses
+to modify one that is missing required keys.
+
+To select another Ollama tag on first install:
+
+```bash
+OLLAMA_MODEL=qwen2.5-coder:14b ./scripts/install.sh
+```
+
+The rendered runtime config is at `~/litellm-router/config.yaml`. Edit that
+file for a deliberate runtime change; do not commit it if it contains private
+settings.
+
+## Cline values
+
+In Cline's provider settings, enter exactly:
+
+| Field | Value |
+|---|---|
+| API Provider | `OpenAI Compatible` |
+| Base URL | `http://127.0.0.1:4000/v1` |
+| API Key | The runtime `LITELLM_MASTER_KEY` from `~/litellm-router/.env` |
+| Model ID | `auto` |
+
+See [docs/cline.md](docs/cline.md). The guide does not automate Cline secret
+storage.
+
+## How `auto` works
+
+`auto` is a LiteLLM `model_name`, not an Ollama model tag. The config maps it to
+`ollama_chat/<selected-tag>` and sends requests to `http://127.0.0.1:11434`.
+This lets Cline keep one model id while the local tag changes. The default is
+`qwen2.5-coder:14b`; the template also documents optional cloud and fallback
+placeholders without enabling them.
+
+## Service lifecycle
+
+The installer uses Homebrew for PostgreSQL and per-user launchd agents for the
+stack-owned Ollama server and LiteLLM:
+
+```bash
+~/litellm-router/start-router.sh
+~/litellm-router/status.sh
+~/litellm-router/stop-router.sh
+```
+
+`start-router.sh` checks whether Ollama is already healthy and will not start a
+duplicate server. If the official Ollama app service is loaded, it reuses that
+service; otherwise it bootstraps the generated `local.ollama.serve` agent.
+Stopping the stack only unloads the stack-owned agent, not an app-managed
+`com.ollama.ollama` service. PostgreSQL is managed by Homebrew and is left
+running independently.
+
+## Troubleshooting
+
+- Check all endpoints with `~/litellm-router/status.sh`.
+- Inspect `~/litellm-router/router.log` and `~/litellm-router/ollama.log`.
+- Confirm PostgreSQL with `brew services list` and `pg_isready`.
+- Confirm Ollama with `curl http://127.0.0.1:11434/api/version`.
+- Confirm LiteLLM with `curl http://127.0.0.1:4000/health/liveliness`.
+- If Cline receives a 401, use the exact key from the runtime `.env`.
+- If a first request is slow, it may be paying the cold model-load cost.
+- If context errors occur, verify `num_ctx: 16384` in the rendered config and
+  confirm the selected Ollama model supports the requested context.
+
+The LiteLLM request timeout is 900 seconds to tolerate a cold load and long
+local generation. This is a generous upper bound, not an expected latency.
+
+## Security notes
+
+The master key and database URL live only in `~/litellm-router/.env` with mode
+600. Do not copy that file into this repository or paste the key into public
+issues. The default listeners bind to loopback only. Enabling OpenRouter or
+other cloud routing changes the data and cost boundary; add a key only in the
+runtime `.env` and review the routing policy first.
+
+## Data retention
+
+LiteLLM raw request rows in `LiteLLM_SpendLogs` and `SpendLogDelivery` are
+pruned after 90 days by daily cleanup. Daily aggregate token, request, and
+spend tables remain for year-long queries. Exact per-request detail expires;
+long-term aggregate totals remain. See [docs/retention.md](docs/retention.md).
+
+## Validation and cleanup
+
+Run repository-only checks without downloading a model:
+
+```bash
+./scripts/validate.sh
+./scripts/check-secrets.sh
+git diff --check
+```
+
+To remove generated runtime files, use the explicit confirmation flag:
+
+```bash
+./scripts/uninstall.sh --yes
+```
+
+This removes `~/litellm-router`, including the runtime key and virtualenv. It
+does not uninstall Homebrew, Ollama, PostgreSQL, or the `litellm` PostgreSQL
+database. Remove those separately only when you are certain they are unused.
+
+No license is included automatically. Select and add a license before public
+release unless the repository already has one.

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+required=(
+  README.md
+  .env.example
+  .gitignore
+  requirements.txt
+  config/config.example.yaml
+  docs/architecture.md
+  docs/cline.md
+  docs/retention.md
+  deploy/launchd/local.ollama.serve.plist.template
+  deploy/launchd/local.litellm.router.plist.template
+  scripts/install.sh
+  scripts/run-router.sh
+  scripts/start-router.sh
+  scripts/stop-router.sh
+  scripts/status.sh
+  scripts/uninstall.sh
+  scripts/check-secrets.sh
+)
+
+for relative in "${required[@]}"; do
+  [[ -f "$ROOT/$relative" ]] || {
+    echo "missing required file: $relative" >&2
+    exit 1
+  }
+done
+
+for script in "$ROOT"/scripts/*.sh; do
+  bash -n "$script"
+done
+
+if command -v ruby >/dev/null 2>&1; then
+  ruby -e 'require "yaml"; YAML.load_file(ARGV.fetch(0))' \
+    "$ROOT/config/config.example.yaml"
+else
+  echo "ruby not found; skipped YAML parser check"
+fi
+
+if command -v plutil >/dev/null 2>&1; then
+  plutil -lint "$ROOT/deploy/launchd/local.ollama.serve.plist.template" >/dev/null
+  plutil -lint "$ROOT/deploy/launchd/local.litellm.router.plist.template" >/dev/null
+else
+  echo "plutil not found; skipped launchd plist parser check"
+fi
+
+grep -q 'model_name: auto' "$ROOT/config/config.example.yaml"
+grep -q 'maximum_spend_logs_retention_period: "90d"' "$ROOT/config/config.example.yaml"
+grep -q 'maximum_spend_logs_retention_interval: "1d"' "$ROOT/config/config.example.yaml"
+grep -q 'num_ctx: 16384' "$ROOT/config/config.example.yaml"
+grep -q 'request_timeout: 900' "$ROOT/config/config.example.yaml"
+grep -q 'auto' "$ROOT/docs/cline.md"
+grep -q 'machine-specific' "$ROOT/docs/architecture.md"
+
+echo "repository validation passed"
