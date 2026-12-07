@@ -137,3 +137,4 @@ render_template "$REPO_ROOT/deploy/launchd/local.litellm.router.plist.template" 
 
 echo "installation complete; starting the stack"
 "$RUNTIME_DIR/start-router.sh"
+"$REPO_ROOT/scripts/install-wrappers.sh"

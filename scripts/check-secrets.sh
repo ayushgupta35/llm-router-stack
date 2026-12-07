@@ -26,6 +26,7 @@ scan 'LITELLM_MASTER_KEY=sk-[^[:space:]]+' "master key"
 scan 'DATABASE_URL=postgres(ql)?://[^[:space:]]+@' "database credentials"
 scan 'OPENROUTER_API_KEY=sk-or-[^[:space:]]+' "OpenRouter key"
 scan '/Users/[[:alnum:]_.-]+' "machine-specific macOS home path"
+scan 'curl[^[:cntrl:]]*LITELLM_MASTER_KEY' "master key passed as a curl argument"
 
 if (( failed )); then
   exit 1

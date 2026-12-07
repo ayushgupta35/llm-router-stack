@@ -3,6 +3,7 @@
 ```mermaid
 flowchart LR
     Cline[Cline in VS Code] -->|OpenAI-compatible /v1| L[LiteLLM proxy :4000]
+    W[opencode / claude / hermes wrappers] -->|ensure services and prewarm auto| L
     OpenCode[OpenCode CLI] -->|OpenAI-compatible /v1| L
     Hermes[Hermes Agent] -->|OpenAI-compatible /v1| L
     Claude[Claude Code CLI] -->|Anthropic Messages /v1| L
@@ -41,6 +42,11 @@ build this stack. They are machine-specific observations, not guarantees:
 The first request after the model is unloaded pays the model-load cost. A warm
 request can reuse model state and prompt prefixes, which explains the large
 difference between the first and subsequent Cline-sized calls.
+
+The command wrappers in [prewarm.md](prewarm.md) pay that model-load cost
+during `opencode`, `claude`, or `hermes` startup instead of during the first
+interactive prompt. They use a 30-minute Ollama keep-alive by default and
+skip the request when `/api/ps` already shows the registered model.
 
 ## Always-on services versus on-demand model memory
 

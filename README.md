@@ -43,6 +43,12 @@ The rendered runtime config is at `~/litellm-router/config.yaml`. Edit that
 file for a deliberate runtime change; do not commit it if it contains private
 settings.
 
+The installer also installs command-triggered prewarm wrappers for
+`opencode`, `claude`, and `hermes` in `~/.local/bin`. The wrappers leave the
+real launchers available as `*.real`, verify the registered `auto` model, and
+wait for it to be resident before handing off to the client. See
+[docs/prewarm.md](docs/prewarm.md).
+
 ## Client setup
 
 All clients use the same local proxy and model alias:
@@ -97,6 +103,11 @@ Stopping the stack only unloads the stack-owned agent, not an app-managed
 `com.ollama.ollama` service. PostgreSQL is managed by Homebrew and is left
 running independently.
 
+The client wrappers use the same no-duplicate policy on demand. They only
+kickstart a missing or unhealthy launchd service, then prewarm the exact
+`auto` deployment through LiteLLM. A resident model is detected via Ollama
+`/api/ps` and is not prewarmed again.
+
 ## Troubleshooting
 
 - Check all endpoints with `~/litellm-router/status.sh`.
@@ -105,7 +116,9 @@ running independently.
 - Confirm Ollama with `curl http://127.0.0.1:11434/api/version`.
 - Confirm LiteLLM with `curl http://127.0.0.1:4000/health/liveliness`.
 - If Cline receives a 401, use the exact key from the runtime `.env`.
-- If a first request is slow, it may be paying the cold model-load cost.
+- If a first request is slow, check that the command resolves to the wrapper
+  with `type -a opencode`, `type -a claude`, or `type -a hermes`; see
+  [docs/prewarm.md](docs/prewarm.md) for prewarm diagnostics.
 - If context errors occur, verify `num_ctx: 16384` in the rendered config and
   confirm the selected Ollama model supports the requested context.
 

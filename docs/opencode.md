@@ -53,4 +53,6 @@ opencode run --model litellm/auto "Reply with exactly: OK"
 ```
 
 The request should be routed through `http://localhost:4000/v1`; do not start a
-second LiteLLM or Ollama service.
+second LiteLLM or Ollama service. When `opencode` resolves to the stack wrapper,
+it ensures both services are ready and prewarms `auto` before the command
+starts. See [prewarm.md](prewarm.md).

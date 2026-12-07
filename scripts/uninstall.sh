@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$HOME/litellm-router}"
 
 if [[ "${1:-}" != "--yes" ]]; then
@@ -18,6 +19,9 @@ esac
 
 if [[ -x "$RUNTIME_DIR/stop-router.sh" ]]; then
   "$RUNTIME_DIR/stop-router.sh"
+fi
+if [[ -x "$REPO_ROOT/scripts/uninstall-wrappers.sh" ]]; then
+  "$REPO_ROOT/scripts/uninstall-wrappers.sh"
 fi
 if [[ -d "$RUNTIME_DIR" ]]; then
   rm -rf "$RUNTIME_DIR"

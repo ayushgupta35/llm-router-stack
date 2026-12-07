@@ -41,4 +41,6 @@ hermes -z "Reply with exactly: OK"
 ```
 
 Hermes sends OpenAI-compatible requests through LiteLLM; it does not start a
-second Ollama or LiteLLM service.
+second Ollama or LiteLLM service. The stack's `hermes` wrapper ensures the
+services are ready and prewarms `auto` before launching the real client; see
+[prewarm.md](prewarm.md).

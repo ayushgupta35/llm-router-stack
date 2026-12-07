@@ -52,4 +52,6 @@ claude -p "Reply with exactly: OK"
 ```
 
 When `ANTHROPIC_API_KEY` is set, Claude Code uses the configured API endpoint;
-otherwise it may require an Anthropic account sign-in.
+otherwise it may require an Anthropic account sign-in. The stack's `claude`
+wrapper preserves these variables and prewarms the registered LiteLLM `auto`
+model before handing off to the real CLI; see [prewarm.md](prewarm.md).

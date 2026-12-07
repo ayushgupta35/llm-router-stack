@@ -22,6 +22,10 @@ required=(
   scripts/stop-router.sh
   scripts/status.sh
   scripts/uninstall.sh
+  scripts/prewarm-model.sh
+  scripts/client-wrapper.sh
+  scripts/install-wrappers.sh
+  scripts/uninstall-wrappers.sh
   scripts/check-secrets.sh
 )
 
@@ -60,5 +64,9 @@ grep -q 'localhost:4000/v1' "$ROOT/docs/opencode.md"
 grep -q 'localhost:4000/v1' "$ROOT/docs/claude-code.md"
 grep -q 'localhost:4000/v1' "$ROOT/docs/hermes.md"
 grep -q 'machine-specific' "$ROOT/docs/architecture.md"
+grep -q 'docs/prewarm.md' "$ROOT/README.md"
+grep -q 'keep_alive' "$ROOT/scripts/prewarm-model.sh"
+grep -q '/api/ps' "$ROOT/scripts/prewarm-model.sh"
+grep -q 'prewarm wrapper' "$ROOT/scripts/client-wrapper.sh"
 
 echo "repository validation passed"
