@@ -10,6 +10,9 @@ required=(
   config/config.example.yaml
   docs/architecture.md
   docs/cline.md
+  docs/opencode.md
+  docs/claude-code.md
+  docs/hermes.md
   docs/retention.md
   deploy/launchd/local.ollama.serve.plist.template
   deploy/launchd/local.litellm.router.plist.template
@@ -53,6 +56,9 @@ grep -q 'maximum_spend_logs_retention_interval: "1d"' "$ROOT/config/config.examp
 grep -q 'num_ctx: 16384' "$ROOT/config/config.example.yaml"
 grep -q 'request_timeout: 900' "$ROOT/config/config.example.yaml"
 grep -q 'auto' "$ROOT/docs/cline.md"
+grep -q 'localhost:4000/v1' "$ROOT/docs/opencode.md"
+grep -q 'localhost:4000/v1' "$ROOT/docs/claude-code.md"
+grep -q 'localhost:4000/v1' "$ROOT/docs/hermes.md"
 grep -q 'machine-specific' "$ROOT/docs/architecture.md"
 
 echo "repository validation passed"

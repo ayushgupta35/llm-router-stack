@@ -3,6 +3,9 @@
 ```mermaid
 flowchart LR
     Cline[Cline in VS Code] -->|OpenAI-compatible /v1| L[LiteLLM proxy :4000]
+    OpenCode[OpenCode CLI] -->|OpenAI-compatible /v1| L
+    Hermes[Hermes Agent] -->|OpenAI-compatible /v1| L
+    Claude[Claude Code CLI] -->|Anthropic Messages /v1| L
     L -->|ollama_chat| O[Ollama :11434]
     O --> M[Local model in RAM]
     L -->|spend logs and aggregates| P[(Homebrew PostgreSQL)]
@@ -14,10 +17,14 @@ flowchart LR
 
 ## Request path
 
-Cline sends OpenAI-compatible requests to LiteLLM. LiteLLM maps the stable
-`auto` alias to the configured Ollama model, then Ollama performs local
-inference. LiteLLM records usage in PostgreSQL. OpenRouter is only a commented
-configuration placeholder; local-only operation does not require a cloud key.
+Cline, OpenCode, and Hermes send OpenAI-compatible requests to LiteLLM. Claude
+Code sends Anthropic Messages requests to the same `/v1` listener. Claude
+Code's `ANTHROPIC_BASE_URL` is the gateway root because the CLI appends
+`/v1/messages`; the effective API endpoint remains `http://localhost:4000/v1`.
+LiteLLM maps the stable `auto` alias to the configured Ollama model, then
+Ollama performs local inference. LiteLLM records usage in PostgreSQL. OpenRouter
+is only a commented configuration placeholder; local-only operation does not
+require a cloud key.
 
 The following measurements came from the M1 Pro 16 GB development Mac used to
 build this stack. They are machine-specific observations, not guarantees:

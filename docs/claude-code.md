@@ -1,0 +1,55 @@
+# Claude Code CLI setup
+
+Claude Code uses Anthropic's Messages API rather than OpenAI Chat
+Completions. The LiteLLM proxy serves that Messages route at
+`http://localhost:4000/v1`, so Claude Code can use this stack without another
+gateway.
+
+## Install
+
+The current official macOS/Linux installer is:
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Homebrew's stable cask is also documented by Anthropic:
+
+```bash
+brew install --cask claude-code
+```
+
+## Configure
+
+Set these variables in the shell environment used to launch Claude Code:
+
+```bash
+export ANTHROPIC_BASE_URL="http://localhost:4000"
+export ANTHROPIC_API_KEY="$LITELLM_MASTER_KEY"
+export ANTHROPIC_MODEL="auto"
+export ANTHROPIC_CUSTOM_MODEL_OPTION="auto"
+export ANTHROPIC_CUSTOM_MODEL_OPTION_NAME="LiteLLM auto"
+```
+
+`LITELLM_MASTER_KEY` should be loaded from the runtime `.env` created by the
+stack installer. Do not copy the key into this repository or commit a settings
+file containing it.
+
+Claude Code appends `/v1/messages` and `/v1/models` to `ANTHROPIC_BASE_URL`.
+Therefore its environment variable must use the gateway root
+`http://localhost:4000`, even though the effective API base is the requested
+`http://localhost:4000/v1`. Setting the variable to `/v1` would produce the
+invalid `/v1/v1/messages` path. `ANTHROPIC_CUSTOM_MODEL_OPTION` makes the
+gateway-specific `auto` model selectable even though it is not an Anthropic
+catalog model. A plain OpenAI-only proxy that exposes only
+`/v1/chat/completions` is not sufficient for Claude Code.
+
+## Verify
+
+```bash
+claude --version
+claude -p "Reply with exactly: OK"
+```
+
+When `ANTHROPIC_API_KEY` is set, Claude Code uses the configured API endpoint;
+otherwise it may require an Anthropic account sign-in.

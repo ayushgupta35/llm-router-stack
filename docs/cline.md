@@ -11,7 +11,7 @@ In Cline's provider settings, enter these four values:
 | Cline field | Value |
 |---|---|
 | API Provider | OpenAI Compatible |
-| Base URL | `http://127.0.0.1:4000/v1` |
+| Base URL | `http://localhost:4000/v1` |
 | API Key | The `LITELLM_MASTER_KEY` value from `~/litellm-router/.env` |
 | Model ID | `auto` |
 

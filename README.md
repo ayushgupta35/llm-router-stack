@@ -1,9 +1,10 @@
 # Local LiteLLM + Ollama stack
 
-This repository packages a reproducible macOS stack for routing Cline requests
-through LiteLLM to one local Ollama model, with PostgreSQL-backed LiteLLM
-usage logging. The stable model id exposed to clients is `auto`; the installer
-renders it to the selected Ollama model tag.
+This repository packages a reproducible macOS stack for routing Cline,
+OpenCode, Claude Code, and Hermes Agent requests through LiteLLM to one local
+Ollama model, with PostgreSQL-backed LiteLLM usage logging. The stable model id
+exposed to clients is `auto`; the installer renders it to the selected Ollama
+model tag.
 
 This repository intentionally contains no secrets, model files, PostgreSQL
 data, virtual environments, logs, or machine-specific launchd paths.
@@ -16,7 +17,7 @@ Prerequisites:
 - Homebrew.
 - Python 3.11 or newer available as `python3`.
 - Ollama installed or permission to let the installer install it.
-- VS Code with Cline.
+- VS Code with Cline, or one of the documented CLI clients.
 
 Install and start:
 
@@ -42,19 +43,33 @@ The rendered runtime config is at `~/litellm-router/config.yaml`. Edit that
 file for a deliberate runtime change; do not commit it if it contains private
 settings.
 
-## Cline values
+## Client setup
+
+All clients use the same local proxy and model alias:
+
+| Client | Guide |
+|---|---|
+| Cline in VS Code | [docs/cline.md](docs/cline.md) |
+| OpenCode | [docs/opencode.md](docs/opencode.md) |
+| Claude Code CLI | [docs/claude-code.md](docs/claude-code.md) |
+| Hermes Agent | [docs/hermes.md](docs/hermes.md) |
+
+### Cline values
 
 In Cline's provider settings, enter exactly:
 
 | Field | Value |
 |---|---|
 | API Provider | `OpenAI Compatible` |
-| Base URL | `http://127.0.0.1:4000/v1` |
+| Base URL | `http://localhost:4000/v1` |
 | API Key | The runtime `LITELLM_MASTER_KEY` from `~/litellm-router/.env` |
 | Model ID | `auto` |
 
 See [docs/cline.md](docs/cline.md). The guide does not automate Cline secret
 storage.
+
+The CLI guides use environment/configuration mechanisms that reference the
+runtime key without adding it to this repository.
 
 ## How `auto` works
 
