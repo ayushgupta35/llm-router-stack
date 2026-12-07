@@ -4,7 +4,7 @@ umask 077
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$HOME/litellm-router}"
-OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5-coder:14b}"
+OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5-coder:3b}"
 POSTGRES_FORMULA="${POSTGRES_FORMULA:-}"
 PYTHON_BIN="${PYTHON_BIN:-$(command -v python3 || true)}"
 
@@ -106,6 +106,7 @@ cp "$REPO_ROOT/scripts/run-router.sh" "$RUNTIME_DIR/run-router.sh"
 cp "$REPO_ROOT/scripts/start-router.sh" "$RUNTIME_DIR/start-router.sh"
 cp "$REPO_ROOT/scripts/stop-router.sh" "$RUNTIME_DIR/stop-router.sh"
 cp "$REPO_ROOT/scripts/status.sh" "$RUNTIME_DIR/status.sh"
+cp "$REPO_ROOT/scripts/set-active-model.sh" "$RUNTIME_DIR/set-active-model.sh"
 chmod 700 "$RUNTIME_DIR"/*.sh
 
 render_template() {

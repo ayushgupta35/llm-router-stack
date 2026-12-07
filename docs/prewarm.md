@@ -35,7 +35,7 @@ real client:
 4. Check `/api/ps`. If the registered model is already resident, do not send a
    second request.
 5. Otherwise send one minimal authenticated `auto` chat request through
-   LiteLLM with `keep_alive: "30m"`, then wait until the exact model appears in
+   LiteLLM with `keep_alive: "4h"`, then wait until the exact model appears in
    Ollama `/api/ps`.
 
 The wrapper fails with an actionable error if the service, config, registered
@@ -56,14 +56,60 @@ so Claude Code continues to use the gateway root
 ## Latency and memory trade-off
 
 The wrapper intentionally waits for model loading during command startup. On
-the development Mac, a cold `opencode --version` wrapper launch measured
-16.5 seconds end to end, including CLI startup; the model-load portion was
-about 14 seconds. An already resident model added about 1.4 seconds for the
-health, `/api/ps`, and CLI checks. The observed `/api/ps` entry reported
-10.2 GB of VRAM and an expiry 30 minutes after the prewarm request, reducing
+On the development Mac, the active 3B model uses about 2.36 GB of VRAM; the
+larger 7B and 14B models use about 5.1 GB and 9.1 GB respectively. The active
+model remains resident for four hours after the prewarm request, reducing
 repeated cold starts while allowing Ollama to release that model memory after
-idle expiry. Increase `LITELLM_PREWARM_KEEP_ALIVE` only when the additional RAM
-residency is worth the trade-off.
+idle expiry. Set
+`LITELLM_PREWARM_KEEP_ALIVE` to a shorter period only when the additional reload
+latency is preferable to the RAM/VRAM residency.
+
+## Model choice and rollback
+
+On this M1 Pro with 16 GB RAM, a matched ~6.8k-token-equivalent prompt at
+`num_ctx=12288` measured about 13.7 seconds TTFT with
+`qwen2.5-coder:3b`, about 32.5 seconds with `qwen2.5-coder:7b`, and about
+34.5 seconds with the previous 14B model. The 3B model is the default `auto`
+route because it keeps the full prompt under the user's 30-second target; the
+trade-off is less capacity for complex multi-step reasoning and code
+generation. Restore the 7B model with:
+
+```bash
+~/litellm-router/set-active-model.sh qwen2.5-coder:7b 12288
+```
+
+Restore the original 14B model with:
+
+```bash
+~/litellm-router/set-active-model.sh qwen2.5-coder:14b 16384
+```
+
+Switch back to the faster default with:
+
+```bash
+~/litellm-router/set-active-model.sh qwen2.5-coder:3b 12288
+```
+
+The larger models remain registered as `auto-7b` and `auto-14b` for explicit
+client testing.
+
+The Ollama launchd service retains flash attention and the `q8_0` KV cache.
+`q4_0` was benchmarked on the same 7B prompt and changed TTFT by less than
+0.2 seconds, so the lower-precision cache was not adopted for its possible
+quality impact.
+
+## Streaming and prompt caching
+
+Streaming is preserved through Ollama `/api/chat`, LiteLLM
+`/v1/chat/completions`, and the CLI clients. Direct measurements showed the
+first streamed content chunk in about 0.6 seconds for a short warm request and
+about 1.2 seconds for a long request whose exact prefix was already cached.
+The wrapper prewarm loads weights but cannot cache a future Cline system
+prompt, because it does not know that prompt. Ollama can reuse a prefix only
+when the serialized prefix is identical; the live log showed a changing prefix
+with only 5 cached tokens, so dynamic Cline metadata can still force full
+prompt evaluation. This optimization cannot be solved solely in LiteLLM
+without stabilizing the client-generated prefix.
 
 Validate the repository changes without loading a model:
 

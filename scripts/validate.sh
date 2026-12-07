@@ -26,6 +26,7 @@ required=(
   scripts/client-wrapper.sh
   scripts/install-wrappers.sh
   scripts/uninstall-wrappers.sh
+  scripts/set-active-model.sh
   scripts/check-secrets.sh
 )
 
@@ -68,5 +69,9 @@ grep -q 'docs/prewarm.md' "$ROOT/README.md"
 grep -q 'keep_alive' "$ROOT/scripts/prewarm-model.sh"
 grep -q '/api/ps' "$ROOT/scripts/prewarm-model.sh"
 grep -q 'prewarm wrapper' "$ROOT/scripts/client-wrapper.sh"
+grep -q 'OLLAMA_CONTEXT_LENGTH' "$ROOT/deploy/launchd/local.ollama.serve.plist.template"
+grep -q 'qwen2.5-coder:3b' "$ROOT/config/config.example.yaml"
+grep -q 'auto-7b' "$ROOT/config/config.example.yaml"
+grep -q 'auto-14b' "$ROOT/config/config.example.yaml"
 
 echo "repository validation passed"

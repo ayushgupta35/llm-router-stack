@@ -33,20 +33,26 @@ build this stack. They are machine-specific observations, not guarantees:
 | Observation | Measured result |
 |---|---:|
 | LiteLLM overhead for basic endpoints | roughly 10-50 ms |
-| Warm short local call | about 1.6 s |
-| Ollama generation speed | about 10-11 tok/s |
-| Cold model load after idle | about 9.5 s |
-| Large Cline-sized prompt, first call | about 37 s |
-| Same prompt after prefix reuse | about 1.3 s |
+| Warm short 3B streamed call through LiteLLM | about 0.4 s TTFT |
+| 14B Cline-sized prompt, 6,834 input tokens | about 61.9 s prompt evaluation, 70.6 s total |
+| 3B Cline-sized prompt, 6,807 input tokens | about 13.8 s TTFT |
+| Same 3B prompt after exact prefix reuse | about 0.14 s TTFT |
+| 3B model residency on this Mac | about 2.36 GB VRAM |
 
 The first request after the model is unloaded pays the model-load cost. A warm
-request can reuse model state and prompt prefixes, which explains the large
-difference between the first and subsequent Cline-sized calls.
+request can still spend most of its time evaluating a new long prompt; exact
+prefix reuse is the much larger optimization when the serialized client prefix
+is stable.
 
 The command wrappers in [prewarm.md](prewarm.md) pay that model-load cost
 during `opencode`, `claude`, or `hermes` startup instead of during the first
-interactive prompt. They use a 30-minute Ollama keep-alive by default and
-skip the request when `/api/ps` already shows the registered model.
+interactive prompt. They use a four-hour Ollama keep-alive by default and skip
+the request when `/api/ps` already shows the registered model.
+
+The active default is `qwen2.5-coder:3b` with a 12k context. The larger
+`qwen2.5-coder:7b` and `qwen2.5-coder:14b` routes remain registered as
+`auto-7b` and `auto-14b` and can be restored with the runtime model-switch
+script.
 
 ## Always-on services versus on-demand model memory
 
@@ -57,9 +63,9 @@ avoids process startup overhead, while on-demand model loading avoids keeping a
 large model resident continuously.
 
 This trades lower idle RAM use for a cold-start delay. Larger models, longer
-contexts, and concurrent requests increase memory pressure. The default 16k
-context is chosen for Cline's large system prompt, not as a performance
-guarantee.
+contexts, and concurrent requests increase memory pressure. The default 12k
+context accommodates the observed Cline-sized prompt while reducing memory
+pressure; see [prewarm.md](prewarm.md) for measured model trade-offs.
 
 ## Concurrency and scaling
 

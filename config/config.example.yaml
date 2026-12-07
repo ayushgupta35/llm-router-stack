@@ -1,28 +1,38 @@
 # Template rendered by scripts/install.sh into ~/litellm-router/config.yaml.
 # Change OLLAMA_MODEL before installation, or edit the rendered runtime config.
 #
-# `auto` is the stable model id that Cline uses. It points to one local Ollama
-# deployment today, while leaving room for additional local or cloud deployments.
+# `auto` is the stable model id that clients use. The installer defaults it to
+# qwen2.5-coder:3b because it has materially lower prompt-evaluation latency on
+# a 16 GB M1 Pro. The larger 7B and 14B models remain available as aliases.
 
 model_list:
   - model_name: auto
     litellm_params:
       model: ollama_chat/__OLLAMA_MODEL__
       api_base: http://127.0.0.1:11434
-      num_ctx: 16384
+      num_ctx: 12288
       additional_drop_params: ["reasoning_effort", "thinking"]
       input_cost_per_token: 0
       output_cost_per_token: 0
 
-  # Optional named alias for direct testing. Keep it aligned with the selected
-  # model tag if you enable it.
-  # - model_name: local-ollama
-  #   litellm_params:
-  #     model: ollama_chat/__OLLAMA_MODEL__
-  #     api_base: http://127.0.0.1:11434
-  #     num_ctx: 16384
-  #     input_cost_per_token: 0
-  #     output_cost_per_token: 0
+  # Larger aliases for quality-sensitive work.
+  - model_name: auto-7b
+    litellm_params:
+      model: ollama_chat/qwen2.5-coder:7b
+      api_base: http://127.0.0.1:11434
+      num_ctx: 12288
+      additional_drop_params: ["reasoning_effort", "thinking"]
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+  - model_name: auto-14b
+    litellm_params:
+      model: ollama_chat/qwen2.5-coder:14b
+      api_base: http://127.0.0.1:11434
+      num_ctx: 16384
+      additional_drop_params: ["reasoning_effort", "thinking"]
+      input_cost_per_token: 0
+      output_cost_per_token: 0
 
   # Optional OpenRouter/cloud placeholder. Put the key in the runtime .env and
   # uncomment only when cloud routing is intentionally enabled.
