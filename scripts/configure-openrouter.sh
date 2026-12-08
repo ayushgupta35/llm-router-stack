@@ -75,42 +75,47 @@ model_list = config.get("model_list")
 if not isinstance(model_list, list):
     raise SystemExit("runtime config model_list must be a YAML list")
 
+local_alias = "Qwen 2.5 Coder 3B"
+legacy_local_aliases = {"local-auto"}
 cloud_models = [
-    ("cloud-openrouter-amazon-ergo", "amazon/ergo-1.0"),
-    ("cloud-openrouter-deepseek-v4-1-flash-1017", "deepseek/deepseek-v4.1-flash-1017"),
-    ("cloud-openrouter-claude-haiku-5-5", "anthropic/claude-haiku-5.5"),
-    ("cloud-openrouter-nemotron-3-5-lightning-free", "nvidia/nemotron-3.5-lightning:free"),
-    ("cloud-openrouter-gpt-oss-120b", "openai/gpt-oss-120b"),
+    ("Amazon Ergo", "amazon/ergo-1.0", "cloud-openrouter-amazon-ergo"),
+    ("DeepSeek V4.1 Flash 1017", "deepseek/deepseek-v4.1-flash-1017", "cloud-openrouter-deepseek-v4-1-flash-1017"),
+    ("Claude Haiku 5.5", "anthropic/claude-haiku-5.5", "cloud-openrouter-claude-haiku-5-5"),
+    ("Nemotron 3.5 Lightning (Free)", "nvidia/nemotron-3.5-lightning:free", "cloud-openrouter-nemotron-3-5-lightning-free"),
+    ("GPT-OSS 120B", "openai/gpt-oss-120b", "cloud-openrouter-gpt-oss-120b"),
 ]
-cloud_aliases = [alias for alias, _ in cloud_models]
+cloud_aliases = [alias for alias, _, _ in cloud_models]
+legacy_cloud_aliases = {legacy for _, _, legacy in cloud_models}
+removed_names = {local_alias, *legacy_local_aliases, *cloud_aliases, *legacy_cloud_aliases}
+complex_pool = [local_alias, *cloud_aliases]
 
 existing_auto = next((row for row in model_list if row.get("model_name") == "auto"), None)
-existing_local = next((row for row in model_list if row.get("model_name") == "local-auto"), None)
+existing_local = next((row for row in model_list if row.get("model_name") in ({local_alias} | legacy_local_aliases)), None)
 if existing_local is None and existing_auto:
     params = dict(existing_auto.get("litellm_params") or {})
     if not str(params.get("model", "")).startswith("ollama_chat/"):
-        raise SystemExit("existing auto deployment is not an Ollama model and local-auto is absent")
+        raise SystemExit(f"existing auto deployment is not an Ollama model and {local_alias} is absent")
     existing_local = {"model_name": "local-auto", "litellm_params": params}
-    existing_local["model_info"] = {"id": "local-auto", "discoverable": False}
+    existing_local["model_info"] = {"id": local_alias, "discoverable": True}
 elif existing_local is None:
     raise SystemExit("could not find an existing local Ollama deployment to preserve")
 
 local_params = dict(existing_local.get("litellm_params") or {})
 if not str(local_params.get("model", "")).startswith("ollama_chat/"):
-    raise SystemExit("local-auto must point to an Ollama deployment")
+    raise SystemExit(f"{local_alias} must point to an Ollama deployment")
 local_info = dict(existing_local.get("model_info") or {})
-local_info.update({"id": "local-auto", "discoverable": False})
-local_entry = {"model_name": "local-auto", "litellm_params": local_params, "model_info": local_info}
+local_info.update({"id": local_alias, "discoverable": True})
+local_entry = {"model_name": local_alias, "litellm_params": local_params, "model_info": local_info}
 
 router_config = {
     "classifier_type": "heuristic",
-    "default_model": "local-auto",
+    "default_model": local_alias,
     "classifier_fallback": "default_model",
     "tiers": {
-        "SIMPLE": "local-auto",
-        "MEDIUM": "local-auto",
-        "COMPLEX": cloud_aliases,
-        "REASONING": cloud_aliases,
+        "SIMPLE": local_alias,
+        "MEDIUM": local_alias,
+        "COMPLEX": complex_pool,
+        "REASONING": complex_pool,
     },
     "keyword_tier_rules": [
         {"keywords": ["LITELLM CLOUD", "LITELLM ESCALATE"], "tier": "COMPLEX"},
@@ -125,7 +130,7 @@ router_entry = {
 }
 
 cloud_entries = []
-for alias, model_id in cloud_models:
+for alias, model_id, _ in cloud_models:
     cloud_entries.append(
         {
             "model_name": alias,
@@ -135,11 +140,11 @@ for alias, model_id in cloud_models:
                 "timeout": 120,
                 "drop_params": True,
             },
-            "model_info": {"id": alias, "discoverable": False},
+            "model_info": {"id": alias, "discoverable": True},
         }
     )
 
-removed = {"auto", "local-auto", *cloud_aliases}
+removed = {"auto", *removed_names}
 other_entries = [row for row in model_list if row.get("model_name") not in removed]
 config["model_list"] = [router_entry, local_entry, *cloud_entries, *other_entries]
 
@@ -150,14 +155,20 @@ fallbacks = list(router_settings.get("fallbacks") or [])
 fallback_map = {}
 for item in fallbacks:
     if isinstance(item, dict):
-        fallback_map.update(item)
+        for key, value in item.items():
+            if key not in removed_names:
+                targets = value if isinstance(value, list) else [value]
+                fallback_map[key] = [local_alias if target in removed_names else target for target in targets]
 for alias in cloud_aliases:
-    fallback_map[alias] = ["local-auto"]
+    fallback_map[alias] = [local_alias]
 router_settings["fallbacks"] = [{key: value} for key, value in fallback_map.items()]
 config["router_settings"] = router_settings
+general_settings = dict(config.get("general_settings") or {})
+general_settings["store_model_in_db"] = True
+config["general_settings"] = general_settings
 
 path.write_text(yaml.safe_dump(config, sort_keys=False, width=140), encoding="utf-8")
-print("configured auto complexity router with local-auto default and", len(cloud_entries), "OpenRouter deployments")
+print("configured auto complexity router with", local_alias, "local default and", len(cloud_entries), "OpenRouter deployments")
 print("credential:", credential_name)
 PY
 

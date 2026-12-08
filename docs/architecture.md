@@ -22,11 +22,14 @@ Cline, OpenCode, and Hermes send OpenAI-compatible requests to LiteLLM. Claude
 Code sends Anthropic Messages requests to the same `/v1` listener. Claude
 Code's `ANTHROPIC_BASE_URL` is the gateway root because the CLI appends
 `/v1/messages`; the effective API endpoint remains `http://localhost:4000/v1`.
-LiteLLM exposes the stable `auto` alias through its complexity router. Simple
-and medium requests use the local `local-auto` Ollama deployment. Complex and
-reasoning requests may use the registered OpenRouter deployments through the
+LiteLLM exposes the stable `auto` alias through its supported complexity router.
+Simple and medium requests use the local `Qwen 2.5 Coder 3B` Ollama deployment.
+Complex and reasoning requests use a `simple-shuffle` pool containing that local
+deployment and the registered OpenRouter deployments through the
 existing LiteLLM credential named `OpenRouter`; provider failures fall back to
-`local-auto`. LiteLLM records usage in PostgreSQL.
+the local model. Those five cloud aliases are discoverable in the authenticated
+LiteLLM model catalog, while `auto` remains the local-first default. LiteLLM
+records usage in PostgreSQL.
 
 The following measurements came from the M1 Pro 16 GB development Mac used to
 build this stack. They are machine-specific observations, not guarantees:

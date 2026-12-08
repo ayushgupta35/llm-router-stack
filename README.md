@@ -112,9 +112,11 @@ runtime key without adding it to this repository.
 `auto` is a LiteLLM `model_name`, not an Ollama model tag. The base config maps
 it to `ollama_chat/<selected-tag>` and sends requests to
 `http://127.0.0.1:11434`. After the opt-in OpenRouter onboarding script, `auto`
-becomes a complexity-router entry whose simple/medium tiers still use the local
-model and whose complex/reasoning tiers can use the registered cloud pool.
-Clients continue using only `auto`.
+becomes a supported LiteLLM complexity-router entry whose simple/medium tiers
+use `Qwen 2.5 Coder 3B` and whose complex/reasoning tiers use a
+`simple-shuffle` pool containing the local model and registered cloud models.
+`auto` remains the recommended local-first default, while the five registered
+cloud aliases are also visible for explicit authenticated requests.
 
 ## Service lifecycle
 

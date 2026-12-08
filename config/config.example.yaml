@@ -1,10 +1,10 @@
 # Template rendered by scripts/install.sh into ~/litellm-router/config.yaml.
 # Change OLLAMA_MODEL before installation, or edit the rendered runtime config.
 #
-# `auto` is the stable model id that clients use. The installer defaults it to
-# qwen2.5-coder:3b because it has materially lower prompt-evaluation latency on
-# a 16 GB M1 Pro. LiteLLM chooses the underlying Ollama tag; clients see only
-# the stable `auto` model id.
+# `auto` is the stable local-first model id that clients use. The installer
+# defaults it to the friendly public name `Qwen 2.5 Coder 3B`; LiteLLM keeps the
+# raw Ollama tag only in litellm_params.model.
+# The installer default raw Ollama tag is qwen2.5-coder:3b.
 
 model_list:
   - model_name: auto
@@ -19,15 +19,15 @@ model_list:
 # OpenRouter onboarding is opt-in after the LiteLLM UI credential named
 # `OpenRouter` exists. Run scripts/configure-openrouter.sh from this repository
 # to preserve the local deployment, add the exact cloud model IDs, and replace
-# public `auto` with a complexity router. Cloud rows are marked
-# `discoverable: false`; clients continue to see only `auto`.
+# public `auto` with a complexity router. Cloud rows are discoverable so the
+# explicit aliases appear in LiteLLM's model catalog alongside `auto`.
 #
-# Exact IDs configured by that script:
-#   amazon/ergo-1.0
-#   deepseek/deepseek-v4.1-flash-1017
-#   anthropic/claude-haiku-5.5
-#   nvidia/nemotron-3.5-lightning:free
-#   openai/gpt-oss-120b
+# Public names and underlying IDs configured by that script:
+#   Amazon Ergo -> amazon/ergo-1.0
+#   DeepSeek V4.1 Flash 1017 -> deepseek/deepseek-v4.1-flash-1017
+#   Claude Haiku 5.5 -> anthropic/claude-haiku-5.5
+#   Nemotron 3.5 Lightning (Free) -> nvidia/nemotron-3.5-lightning:free
+#   GPT-OSS 120B -> openai/gpt-oss-120b
 #
 # `Gemini Hydrogen` is intentionally not included: the current OpenRouter
 # catalog has both `~google/gemini-hydrogen-latest` and
@@ -40,6 +40,8 @@ litellm_settings:
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
   database_url: os.environ/DATABASE_URL
+  # Load UI/DB credentials such as `OpenRouter` after a launchd restart.
+  store_model_in_db: true
   # Exact raw request rows expire after 90 days. Daily aggregate tables remain.
   maximum_spend_logs_retention_period: "90d"
   maximum_spend_logs_retention_interval: "1d"
