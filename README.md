@@ -85,6 +85,7 @@ All clients use the same local proxy and model alias:
 | Client | Guide |
 |---|---|
 | Cline in VS Code | [docs/cline.md](docs/cline.md) |
+| OpenRouter cloud onboarding | [docs/openrouter.md](docs/openrouter.md) |
 | OpenCode | [docs/opencode.md](docs/opencode.md) |
 | Claude Code CLI | [docs/claude-code.md](docs/claude-code.md) |
 | Hermes Agent | [docs/hermes.md](docs/hermes.md) |
@@ -108,11 +109,12 @@ runtime key without adding it to this repository.
 
 ## How `auto` works
 
-`auto` is a LiteLLM `model_name`, not an Ollama model tag. The config maps it to
-`ollama_chat/<selected-tag>` and sends requests to `http://127.0.0.1:11434`.
-This lets Cline keep one model id while the local tag changes. The default is
-`qwen2.5-coder:14b`; the template also documents optional cloud and fallback
-placeholders without enabling them.
+`auto` is a LiteLLM `model_name`, not an Ollama model tag. The base config maps
+it to `ollama_chat/<selected-tag>` and sends requests to
+`http://127.0.0.1:11434`. After the opt-in OpenRouter onboarding script, `auto`
+becomes a complexity-router entry whose simple/medium tiers still use the local
+model and whose complex/reasoning tiers can use the registered cloud pool.
+Clients continue using only `auto`.
 
 ## Service lifecycle
 

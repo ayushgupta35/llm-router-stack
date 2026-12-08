@@ -16,23 +16,22 @@ model_list:
       input_cost_per_token: 0
       output_cost_per_token: 0
 
-  # Optional OpenRouter/cloud placeholder. Put the key in the runtime .env and
-  # uncomment only when cloud routing is intentionally enabled.
-  # - model_name: cloud-strong
-  #   litellm_params:
-  #     model: openrouter/deepseek/deepseek-chat
-  #     api_key: os.environ/OPENROUTER_API_KEY
-
-# Optional fallback/complexity-routing placeholder:
-# router_settings:
-#   routing_strategy: simple-shuffle
-#   num_retries: 1
-#   fallbacks:
-#     - auto: ["cloud-strong"]
-#   context_window_fallbacks:
-#     - auto: ["cloud-strong"]
-# For complexity routing, use multiple deployments with model_name `auto` or
-# LiteLLM's auto_router/complexity-router features after validating the policy.
+# OpenRouter onboarding is opt-in after the LiteLLM UI credential named
+# `OpenRouter` exists. Run scripts/configure-openrouter.sh from this repository
+# to preserve the local deployment, add the exact cloud model IDs, and replace
+# public `auto` with a complexity router. Cloud rows are marked
+# `discoverable: false`; clients continue to see only `auto`.
+#
+# Exact IDs configured by that script:
+#   amazon/ergo-1.0
+#   deepseek/deepseek-v4.1-flash-1017
+#   anthropic/claude-haiku-5.5
+#   nvidia/nemotron-3.5-lightning:free
+#   openai/gpt-oss-120b
+#
+# `Gemini Hydrogen` is intentionally not included: the current OpenRouter
+# catalog has both `~google/gemini-hydrogen-latest` and
+# `google/gemini-4-hydrogen`, so the requested name is not unique.
 
 litellm_settings:
   drop_params: true

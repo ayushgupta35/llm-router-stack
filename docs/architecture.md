@@ -10,7 +10,7 @@ flowchart LR
     L -->|ollama_chat| O[Ollama :11434]
     O --> M[Local model in RAM]
     L -->|spend logs and aggregates| P[(Homebrew PostgreSQL)]
-    L -. optional placeholder .-> R[OpenRouter/cloud]
+    L -->|complexity router for complex/reasoning prompts| R[OpenRouter/cloud]
     D[launchd agents] --> L
     D --> O
     D --> P
@@ -22,10 +22,11 @@ Cline, OpenCode, and Hermes send OpenAI-compatible requests to LiteLLM. Claude
 Code sends Anthropic Messages requests to the same `/v1` listener. Claude
 Code's `ANTHROPIC_BASE_URL` is the gateway root because the CLI appends
 `/v1/messages`; the effective API endpoint remains `http://localhost:4000/v1`.
-LiteLLM maps the stable `auto` alias to the configured Ollama model, then
-Ollama performs local inference. LiteLLM records usage in PostgreSQL. OpenRouter
-is only a commented configuration placeholder; local-only operation does not
-require a cloud key.
+LiteLLM exposes the stable `auto` alias through its complexity router. Simple
+and medium requests use the local `local-auto` Ollama deployment. Complex and
+reasoning requests may use the registered OpenRouter deployments through the
+existing LiteLLM credential named `OpenRouter`; provider failures fall back to
+`local-auto`. LiteLLM records usage in PostgreSQL.
 
 The following measurements came from the M1 Pro 16 GB development Mac used to
 build this stack. They are machine-specific observations, not guarantees:
@@ -70,10 +71,9 @@ pressure; see [prewarm.md](prewarm.md) for measured model trade-offs.
 
 This repository targets one local model on one Mac. Requests share the local
 CPU/GPU and memory bandwidth; concurrency can reduce per-request throughput and
-may cause model swapping or queueing. LiteLLM can expose multiple deployments
-under the same `auto` alias, add retries/fallbacks, or route complex prompts to
-a cloud deployment, but those policies are deliberately placeholders until
-their cost, privacy, and latency are validated.
+may cause model swapping or queueing. The optional OpenRouter onboarding adds
+internal cloud deployments and an explicit complexity policy without changing
+the public `auto` contract; see [openrouter.md](openrouter.md).
 
 ## Persistence
 

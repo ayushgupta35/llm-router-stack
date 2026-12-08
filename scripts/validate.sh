@@ -9,6 +9,7 @@ required=(
   requirements.txt
   config/config.example.yaml
   docs/architecture.md
+  docs/openrouter.md
   docs/cline.md
   docs/opencode.md
   docs/claude-code.md
@@ -27,6 +28,7 @@ required=(
   scripts/install-wrappers.sh
   scripts/uninstall-wrappers.sh
   scripts/set-active-model.sh
+  scripts/configure-openrouter.sh
   scripts/check-secrets.sh
 )
 
@@ -66,10 +68,18 @@ grep -q 'localhost:4000/v1' "$ROOT/docs/claude-code.md"
 grep -q 'localhost:4000/v1' "$ROOT/docs/hermes.md"
 grep -q 'machine-specific' "$ROOT/docs/architecture.md"
 grep -q 'docs/prewarm.md' "$ROOT/README.md"
+grep -q 'docs/openrouter.md' "$ROOT/README.md"
 grep -q 'keep_alive' "$ROOT/scripts/prewarm-model.sh"
 grep -q '/api/ps' "$ROOT/scripts/prewarm-model.sh"
 grep -q 'prewarm wrapper' "$ROOT/scripts/client-wrapper.sh"
 grep -q 'OLLAMA_CONTEXT_LENGTH' "$ROOT/deploy/launchd/local.ollama.serve.plist.template"
+grep -q 'amazon/ergo-1.0' "$ROOT/config/config.example.yaml"
+grep -q 'deepseek/deepseek-v4.1-flash-1017' "$ROOT/config/config.example.yaml"
+grep -q 'anthropic/claude-haiku-5.5' "$ROOT/config/config.example.yaml"
+grep -q 'nvidia/nemotron-3.5-lightning:free' "$ROOT/config/config.example.yaml"
+grep -q 'openai/gpt-oss-120b' "$ROOT/config/config.example.yaml"
+grep -q 'Gemini Hydrogen' "$ROOT/docs/openrouter.md"
+grep -q 'litellm_credential_name' "$ROOT/scripts/configure-openrouter.sh"
 grep -q 'qwen2.5-coder:3b' "$ROOT/config/config.example.yaml"
 [[ "$(grep -c '^  - model_name:' "$ROOT/config/config.example.yaml")" -eq 1 ]]
 grep -q 'model_name: auto' "$ROOT/config/config.example.yaml"

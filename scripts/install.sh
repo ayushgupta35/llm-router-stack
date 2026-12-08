@@ -61,7 +61,7 @@ else
 LITELLM_MASTER_KEY=$MASTER_KEY
 DATABASE_URL=postgresql://127.0.0.1:5432/litellm
 OLLAMA_MODEL=$OLLAMA_MODEL
-# OPENROUTER_API_KEY=
+# OpenRouter credentials are managed in LiteLLM under the credential name OpenRouter.
 EOF
   chmod 600 "$RUNTIME_DIR/.env"
   echo "created runtime .env with a new master key"

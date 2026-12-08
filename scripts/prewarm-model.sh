@@ -94,14 +94,20 @@ registered_model() {
   [[ -r "$config" ]] || die "runtime LiteLLM config is missing: $config"
 
   awk '
-    /^  - model_name:[[:space:]]*auto[[:space:]]*$/ {
-      in_auto = 1
+    /^[[:space:]]*-[[:space:]]*model_name:[[:space:]]*local-auto[[:space:]]*$/ {
+      in_local = 1
+      in_auto = 0
       next
     }
-    in_auto && /^  - model_name:/ {
+    /^[[:space:]]*-[[:space:]]*model_name:[[:space:]]*auto[[:space:]]*$/ {
+      in_auto = 1
+      in_local = 0
+      next
+    }
+    (in_local || in_auto) && /^[[:space:]]*-[[:space:]]*model_name:/ {
       exit
     }
-    in_auto && /model:[[:space:]]*ollama_chat\// {
+    (in_local || in_auto) && /model:[[:space:]]*ollama_chat\// {
       line = $0
       sub(/^.*ollama_chat\//, "", line)
       sub(/[[:space:]]+#.*$/, "", line)
