@@ -58,7 +58,7 @@ fi
 grep -q 'model_name: auto' "$ROOT/config/config.example.yaml"
 grep -q 'maximum_spend_logs_retention_period: "90d"' "$ROOT/config/config.example.yaml"
 grep -q 'maximum_spend_logs_retention_interval: "1d"' "$ROOT/config/config.example.yaml"
-grep -q 'num_ctx: 16384' "$ROOT/config/config.example.yaml"
+grep -q 'num_ctx: 12288' "$ROOT/config/config.example.yaml"
 grep -q 'request_timeout: 900' "$ROOT/config/config.example.yaml"
 grep -q 'auto' "$ROOT/docs/cline.md"
 grep -q 'localhost:4000/v1' "$ROOT/docs/opencode.md"
@@ -71,7 +71,7 @@ grep -q '/api/ps' "$ROOT/scripts/prewarm-model.sh"
 grep -q 'prewarm wrapper' "$ROOT/scripts/client-wrapper.sh"
 grep -q 'OLLAMA_CONTEXT_LENGTH' "$ROOT/deploy/launchd/local.ollama.serve.plist.template"
 grep -q 'qwen2.5-coder:3b' "$ROOT/config/config.example.yaml"
-grep -q 'auto-7b' "$ROOT/config/config.example.yaml"
-grep -q 'auto-14b' "$ROOT/config/config.example.yaml"
+[[ "$(grep -c '^  - model_name:' "$ROOT/config/config.example.yaml")" -eq 1 ]]
+grep -q 'model_name: auto' "$ROOT/config/config.example.yaml"
 
 echo "repository validation passed"

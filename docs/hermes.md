@@ -30,14 +30,41 @@ hermes config set model.api_key '${LITELLM_MASTER_KEY}'
 The key is referenced from the environment instead of being copied into the
 repository. Load `LITELLM_MASTER_KEY` from the runtime `.env` created by the
 stack installer before launching Hermes. `~/.hermes/config.yaml` should contain
-the `custom` provider, model `auto`, and the exact base URL above.
+the `custom` provider, model `auto`, and the exact base URL above. For this
+local model, keep reasoning disabled and align Hermes' context limit with the
+LiteLLM deployment:
+
+```yaml
+model:
+  default: "auto"
+  provider: "custom"
+  base_url: "http://localhost:4000/v1"
+  context_length: 12288
+  streaming: true
+
+agent:
+  reasoning_effort: "none"
+```
+
+Only `auto` is a client-visible model. Changing from the fast 3B model to a
+larger Ollama model is an internal LiteLLM change with
+`~/litellm-router/set-active-model.sh`; it does not create an `auto-*` Hermes
+choice.
+
+The Qwen2.5-Coder Ollama templates currently emit tool requests as
+`<tool_call>` JSON text, while this LiteLLM/OpenAI-compatible path does not
+translate that text into structured OpenAI `tool_calls`. Ordinary text replies
+are unaffected, but a tool request can therefore be returned as visible JSON
+instead of being executed. This is a provider/model compatibility limitation,
+not something the wrapper post-processes; use a model/provider with native
+OpenAI tool calls when Hermes tool execution is required.
 
 ## Verify
 
 ```bash
 hermes --version
 hermes config check
-hermes -z "Reply with exactly: OK"
+hermes --reasoning none -z "Reply with exactly: OK"
 ```
 
 Hermes sends OpenAI-compatible requests through LiteLLM; it does not start a

@@ -78,7 +78,7 @@ generation. Restore the 7B model with:
 ~/litellm-router/set-active-model.sh qwen2.5-coder:7b 12288
 ```
 
-Restore the original 14B model with:
+Restore the original 14B model internally with:
 
 ```bash
 ~/litellm-router/set-active-model.sh qwen2.5-coder:14b 16384
@@ -90,8 +90,9 @@ Switch back to the faster default with:
 ~/litellm-router/set-active-model.sh qwen2.5-coder:3b 12288
 ```
 
-The larger models remain registered as `auto-7b` and `auto-14b` for explicit
-client testing.
+Clients remain configured with `auto` in every case. The switch script changes
+only LiteLLM's private `auto` deployment; it does not expose a second model
+choice to OpenCode, Claude Code, or Hermes.
 
 The Ollama launchd service retains flash attention and the `q8_0` KV cache.
 `q4_0` was benchmarked on the same 7B prompt and changed TTFT by less than

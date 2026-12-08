@@ -34,9 +34,9 @@ and starts the services. It preserves an existing runtime `.env` and refuses
 to modify one that is missing required keys.
 
 The default active model is `qwen2.5-coder:3b`, selected to keep full
-Cline-sized prompt TTFT under 30 seconds on a 16 GB M1 Pro. The larger
-`qwen2.5-coder:7b` and `qwen2.5-coder:14b` models remain available as the
-`auto-7b` and `auto-14b` LiteLLM aliases.
+Cline-sized prompt TTFT under 30 seconds on a 16 GB M1 Pro. Clients see only
+the stable LiteLLM model id `auto`; LiteLLM alone chooses the underlying
+Ollama tag.
 
 To select another Ollama tag on first install:
 
@@ -51,13 +51,13 @@ settings.
 After installation, switch the active `auto` route without editing YAML:
 
 ```bash
-~/litellm-router/set-active-model.sh qwen2.5-coder:14b 16384
 ~/litellm-router/set-active-model.sh qwen2.5-coder:7b 12288
 ~/litellm-router/set-active-model.sh qwen2.5-coder:3b 12288
 ```
 
 The switch script validates that the model is installed, creates
-`config.yaml.bak`, restarts only LiteLLM, and waits for readiness.
+`config.yaml.bak`, restarts only LiteLLM, and waits for readiness. This is an
+internal rollback control; it does not add another client-visible model.
 
 The installer also installs command-triggered prewarm wrappers for
 `opencode`, `claude`, and `hermes` in `~/.local/bin`. The wrappers leave the

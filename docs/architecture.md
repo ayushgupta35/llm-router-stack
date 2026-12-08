@@ -49,10 +49,9 @@ during `opencode`, `claude`, or `hermes` startup instead of during the first
 interactive prompt. They use a four-hour Ollama keep-alive by default and skip
 the request when `/api/ps` already shows the registered model.
 
-The active default is `qwen2.5-coder:3b` with a 12k context. The larger
-`qwen2.5-coder:7b` and `qwen2.5-coder:14b` routes remain registered as
-`auto-7b` and `auto-14b` and can be restored with the runtime model-switch
-script.
+The active default is `qwen2.5-coder:3b` with a 12k context. Quality
+experiments can change the private Ollama target behind `auto` with the
+runtime model-switch script, but clients are never given another model id.
 
 ## Always-on services versus on-demand model memory
 
