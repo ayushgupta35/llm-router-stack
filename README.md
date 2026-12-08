@@ -96,6 +96,7 @@ All clients use the same local proxy and model alias:
 | Client | Guide |
 |---|---|
 | Cline in VS Code | [docs/cline.md](docs/cline.md) |
+| Lite CLI and PKCE login | [docs/lite-cli.md](docs/lite-cli.md) |
 | OpenRouter cloud onboarding | [docs/openrouter.md](docs/openrouter.md) |
 | OpenCode | [docs/opencode.md](docs/opencode.md) |
 | Claude Code CLI | [docs/claude-code.md](docs/claude-code.md) |
@@ -116,7 +117,10 @@ See [docs/cline.md](docs/cline.md). The guide does not automate Cline secret
 storage.
 
 The CLI guides use environment/configuration mechanisms that reference the
-runtime key without adding it to this repository.
+runtime key without adding it to this repository. The optional official
+`lite` CLI can also use a browser-based PKCE credential stored in macOS
+Keychain; see [docs/lite-cli.md](docs/lite-cli.md). This does not change the
+public `auto` route or expose the OpenRouter credential.
 
 ## How `auto` works
 
@@ -173,10 +177,12 @@ default, so ordinary client launches do not repeatedly pay model-load latency.
 
 ## Security notes
 
-The master key and database URL live only in
-`~/litellm-ollama-stack/.runtime/.env` with mode 600. Do not copy that file
-into tracked repository files or paste the key into public issues. The default
-listeners bind to loopback only. Enabling OpenRouter or
+The live master key and database URL are read from
+`~/litellm-ollama-stack/.runtime/.env` with mode 600. The ignored root
+`~/litellm-ollama-stack/.env` is a user-editable credentials file, but launchd
+does not read it automatically; keep the runtime file authoritative. Do not
+copy either file into tracked repository files or paste keys into public
+issues. The default listeners bind to loopback only. Enabling OpenRouter or
 other cloud routing changes the data and cost boundary; add a key only in the
 runtime `.env` and review the routing policy first.
 

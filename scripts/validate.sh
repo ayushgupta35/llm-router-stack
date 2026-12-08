@@ -10,6 +10,7 @@ required=(
   requirements.txt
   config/config.example.yaml
   docs/architecture.md
+  docs/lite-cli.md
   docs/openrouter.md
   docs/cline.md
   docs/opencode.md
@@ -70,6 +71,10 @@ grep -q 'localhost:4000/v1' "$ROOT/docs/hermes.md"
 grep -q 'machine-specific' "$ROOT/docs/architecture.md"
 grep -q 'docs/prewarm.md' "$ROOT/README.md"
 grep -q 'docs/openrouter.md' "$ROOT/README.md"
+grep -q 'docs/lite-cli.md' "$ROOT/README.md"
+grep -q 'lite login --pkce' "$ROOT/docs/lite-cli.md"
+grep -q 'macOS Keychain' "$ROOT/docs/lite-cli.md"
+grep -q 'LITELLM_PROXY_API_KEY' "$ROOT/docs/lite-cli.md"
 grep -q 'keep_alive' "$ROOT/scripts/prewarm-model.sh"
 grep -q '/api/ps' "$ROOT/scripts/prewarm-model.sh"
 grep -q 'prewarm wrapper' "$ROOT/scripts/client-wrapper.sh"
