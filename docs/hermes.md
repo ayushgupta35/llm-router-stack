@@ -104,9 +104,9 @@ model_catalog:
     - llamacpp
 ```
 
-The active Hermes profile has exactly one provider (`custom`) and one model
-(`auto`). Changing from the fast 3B model to a larger Ollama model is an
-internal LiteLLM change with
+The active Hermes profile has exactly one provider (`LiteLLM`) and the seven
+friendly model entries above. `auto` remains the default. Changing from the
+fast 3B model to a larger Ollama model is an internal LiteLLM change with
 `~/litellm-router/set-active-model.sh`; it does not create an `auto-*` Hermes
 choice.
 
@@ -114,6 +114,18 @@ choice.
 allowlist mechanism. It hides built-in provider rows without changing request
 routing. Hermes still displays its non-provider actions (for example reasoning
 configuration and cancel), and its explicit `custom` row is retained.
+
+The model choices are:
+
+```text
+auto
+Qwen 2.5 Coder 3B
+Amazon Ergo
+DeepSeek V4.1 Flash 1017
+Claude Haiku 5.5
+Nemotron 3.5 Lightning (Free)
+GPT-OSS 120B
+```
 
 The Qwen2.5-Coder Ollama templates currently emit tool requests as
 `<tool_call>` JSON text, while this LiteLLM/OpenAI-compatible path does not

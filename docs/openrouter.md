@@ -55,6 +55,20 @@ This is a deterministic heuristic router and does not call a second classifier
 model. Cloud use is therefore limited to the configured complex/reasoning
 policy rather than every trivial prompt.
 
+## Pricing
+
+Every `enable` run refreshes pricing from the official OpenRouter catalog at
+`https://openrouter.ai/api/v1/models`. Prompt and completion rates are written
+to LiteLLM's `input_cost_per_token` and `output_cost_per_token` fields; cache
+read/write rates are copied when OpenRouter exposes them. The script fails
+closed if a registered model is missing or lacks prompt/completion pricing.
+The local Ollama deployment is explicitly priced at zero, including supported
+cache fields.
+
+The fetched source URL and UTC timestamp are stored in each cloud deployment's
+`model_info`. Re-run the onboarding script to refresh rates after a provider
+price change; it never stores the OpenRouter credential in this repository.
+
 ## Verify and rollback
 
 Use the stack master key already loaded by the wrapper environment; never print

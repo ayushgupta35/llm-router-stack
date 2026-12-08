@@ -43,6 +43,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 try:
@@ -54,6 +55,7 @@ base_url, credential_name, config_path, backup_path = sys.argv[1:]
 base_url = base_url.rstrip("/")
 headers = {"Authorization": f"Bearer {os.environ['LITELLM_MASTER_KEY']}"}
 credential_path = "/credentials/by_name/" + urllib.parse.quote(credential_name, safe="")
+catalog_url = os.environ.get("LITELLM_OPENROUTER_CATALOG_URL", "https://openrouter.ai/api/v1/models")
 
 request = urllib.request.Request(base_url + credential_path, headers=headers)
 try:
@@ -64,6 +66,23 @@ except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:
 
 if credential.get("display_name") != credential_name and credential.get("credential_name") != credential_name:
     raise SystemExit(f"LiteLLM credential {credential_name!r} was not found")
+
+catalog_request = urllib.request.Request(
+    catalog_url,
+    headers={"Accept": "application/json", "User-Agent": "litellm-ollama-stack/configure-openrouter"},
+)
+try:
+    with urllib.request.urlopen(catalog_request, timeout=30) as response:
+        catalog_payload = json.load(response)
+except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError) as exc:
+    raise SystemExit(f"could not fetch official OpenRouter pricing catalog: {type(exc).__name__}") from exc
+
+catalog_models = {
+    item.get("id"): item
+    for item in catalog_payload.get("data", [])
+    if isinstance(item, dict) and isinstance(item.get("id"), str)
+}
+pricing_fetched_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 path = Path(config_path)
 backup = Path(backup_path)
@@ -103,6 +122,14 @@ elif existing_local is None:
 local_params = dict(existing_local.get("litellm_params") or {})
 if not str(local_params.get("model", "")).startswith("ollama_chat/"):
     raise SystemExit(f"{local_alias} must point to an Ollama deployment")
+local_params.update(
+    {
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "cache_read_input_token_cost": 0,
+        "cache_creation_input_token_cost": 0,
+    }
+)
 local_info = dict(existing_local.get("model_info") or {})
 local_info.update({"id": local_alias, "discoverable": True})
 local_entry = {"model_name": local_alias, "litellm_params": local_params, "model_info": local_info}
@@ -131,6 +158,40 @@ router_entry = {
 
 cloud_entries = []
 for alias, model_id, _ in cloud_models:
+    catalog_entry = catalog_models.get(model_id)
+    if not catalog_entry:
+        raise SystemExit(f"OpenRouter catalog does not contain registered model {model_id}")
+    catalog_pricing = catalog_entry.get("pricing")
+    if not isinstance(catalog_pricing, dict):
+        raise SystemExit(f"OpenRouter catalog has no pricing for registered model {model_id}")
+
+    def price(source_key):
+        value = catalog_pricing.get(source_key)
+        if value is None or value == "":
+            return None
+        try:
+            return float(value)
+        except (TypeError, ValueError) as exc:
+            raise SystemExit(f"OpenRouter pricing for {model_id} has invalid {source_key}: {value!r}") from exc
+
+    input_price = price("prompt")
+    output_price = price("completion")
+    if input_price is None or output_price is None:
+        raise SystemExit(f"OpenRouter pricing for {model_id} is missing prompt or completion pricing")
+
+    pricing = {
+        "input_cost_per_token": input_price,
+        "output_cost_per_token": output_price,
+    }
+    for source_key, litellm_key in (
+        ("input_cache_read", "cache_read_input_token_cost"),
+        ("input_cache_write", "cache_creation_input_token_cost"),
+        ("input_cache_write_1h", "cache_creation_input_token_cost_above_1hr"),
+    ):
+        value = price(source_key)
+        if value is not None:
+            pricing[litellm_key] = value
+
     cloud_entries.append(
         {
             "model_name": alias,
@@ -139,8 +200,14 @@ for alias, model_id, _ in cloud_models:
                 "litellm_credential_name": credential_name,
                 "timeout": 120,
                 "drop_params": True,
+                **pricing,
             },
-            "model_info": {"id": alias, "discoverable": True},
+            "model_info": {
+                "id": alias,
+                "discoverable": True,
+                "pricing_source": catalog_url,
+                "pricing_fetched_at": pricing_fetched_at,
+            },
         }
     )
 
@@ -170,6 +237,7 @@ config["general_settings"] = general_settings
 path.write_text(yaml.safe_dump(config, sort_keys=False, width=140), encoding="utf-8")
 print("configured auto complexity router with", local_alias, "local default and", len(cloud_entries), "OpenRouter deployments")
 print("credential:", credential_name)
+print("pricing source:", catalog_url, pricing_fetched_at)
 PY
 
 echo "backup: $BACKUP_FILE"

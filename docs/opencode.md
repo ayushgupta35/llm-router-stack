@@ -1,11 +1,12 @@
 # OpenCode setup
 
 OpenCode is configured as an OpenAI-compatible client of the local LiteLLM
-proxy. It uses the same stable `auto` model alias as Cline. The example below
-uses the V1 schema emitted by the current official installer.
+proxy. It exposes one LiteLLM provider with three labeled groups: LiteLLM
+auto, local Ollama, and OpenRouter. Every choice still calls localhost
+LiteLLM; the OpenRouter credential remains server-side.
 The `provider` object intentionally contains exactly one provider (`litellm`)
-and exactly one model (`auto`); do not add Ollama, OpenRouter, or
-underlying-model entries here.
+with the seven friendly model entries shown below; do not add direct Ollama,
+OpenRouter, or underlying-model providers here.
 
 ## Install
 
@@ -30,13 +31,31 @@ Create the user-level configuration file
   "model": "litellm/auto",
   "provider": {
     "litellm": {
-      "name": "Local LiteLLM",
+      "name": "LiteLLM (auto, OpenRouter, Local Ollama)",
       "env": ["LITELLM_MASTER_KEY"],
       "npm": "@ai-sdk/openai-compatible",
       "api": "http://localhost:4000/v1",
       "models": {
         "auto": {
-          "name": "auto"
+          "name": "LiteLLM auto"
+        },
+        "Qwen 2.5 Coder 3B": {
+          "name": "Local Ollama: Qwen 2.5 Coder 3B"
+        },
+        "Amazon Ergo": {
+          "name": "OpenRouter: Amazon Ergo"
+        },
+        "DeepSeek V4.1 Flash 1017": {
+          "name": "OpenRouter: DeepSeek V4.1 Flash 1017"
+        },
+        "Claude Haiku 5.5": {
+          "name": "OpenRouter: Claude Haiku 5.5"
+        },
+        "Nemotron 3.5 Lightning (Free)": {
+          "name": "OpenRouter: Nemotron 3.5 Lightning (Free)"
+        },
+        "GPT-OSS 120B": {
+          "name": "OpenRouter: GPT-OSS 120B"
         }
       }
     }
@@ -47,8 +66,8 @@ Create the user-level configuration file
 
 `enabled_providers` is an OpenCode catalog allowlist, not just a default
 selection. With the value above, built-in OpenCode free, Anthropic, OpenAI,
-and other provider entries are not selectable; `opencode models` should print
-only `litellm/auto`.
+and other provider entries are not selectable; `opencode models litellm`
+should print the seven entries above.
 
 Export `LITELLM_MASTER_KEY` from the runtime `.env` created by the stack
 installer before starting OpenCode. Keep the value out of this repository and

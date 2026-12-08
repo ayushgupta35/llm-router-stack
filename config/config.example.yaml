@@ -15,6 +15,8 @@ model_list:
       additional_drop_params: ["reasoning_effort", "thinking"]
       input_cost_per_token: 0
       output_cost_per_token: 0
+      cache_read_input_token_cost: 0
+      cache_creation_input_token_cost: 0
 
 # OpenRouter onboarding is opt-in after the LiteLLM UI credential named
 # `OpenRouter` exists. Run scripts/configure-openrouter.sh from this repository
@@ -32,6 +34,11 @@ model_list:
 # `Gemini Hydrogen` is intentionally not included: the current OpenRouter
 # catalog has both `~google/gemini-hydrogen-latest` and
 # `google/gemini-4-hydrogen`, so the requested name is not unique.
+#
+# `scripts/configure-openrouter.sh enable` fetches current prompt/completion
+# pricing (and any cache pricing exposed by the catalog) from
+# https://openrouter.ai/api/v1/models. It fails instead of guessing when a
+# registered model is absent or has incomplete pricing.
 
 litellm_settings:
   drop_params: true

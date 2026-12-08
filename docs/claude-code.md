@@ -41,9 +41,18 @@ Claude Code compatibility.
 Claude Code does not expose a supported user setting to remove its built-in
 model aliases or third-party provider choices from the CLI picker. The local
 configuration therefore constrains routing and the effective model to
-LiteLLM/`auto`, but cannot make those built-in UI entries disappear. Do not
-edit the installed Claude Code bundle to attempt this; upgrades would replace
-unsupported changes.
+LiteLLM/`auto`, but cannot create a persistent multi-entry custom catalog or
+make those built-in UI entries disappear. For a one-off explicit LiteLLM
+model, pass one of the registered friendly names directly:
+
+```bash
+claude --model "Amazon Ergo" -p "Reply with exactly: OK"
+```
+
+The supported explicit values are `Qwen 2.5 Coder 3B`, `Amazon Ergo`,
+`DeepSeek V4.1 Flash 1017`, `Claude Haiku 5.5`, `Nemotron 3.5 Lightning
+(Free)`, and `GPT-OSS 120B`. Do not edit the installed Claude Code bundle;
+upgrades would replace unsupported changes.
 
 Claude Code appends `/v1/messages` and `/v1/models` to `ANTHROPIC_BASE_URL`.
 Therefore its environment variable must use the gateway root
