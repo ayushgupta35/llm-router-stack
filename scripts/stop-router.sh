@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$HOME/litellm-router}"
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$REPO_ROOT/.runtime}"
 UID_="$(id -u)"
 GUI_DOMAIN="gui/$UID_"
 

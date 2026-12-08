@@ -1,4 +1,5 @@
-# Template rendered by scripts/install.sh into ~/litellm-router/config.yaml.
+# Template rendered by scripts/install.sh into
+# ~/litellm-ollama-stack/.runtime/config.yaml by default.
 # Change OLLAMA_MODEL before installation, or edit the rendered runtime config.
 #
 # `auto` is the stable local-first model id that clients use. The installer

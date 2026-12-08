@@ -3,7 +3,8 @@ set -euo pipefail
 
 # litellm-ollama-stack prewarm wrapper
 CLIENT_NAME="$(basename -- "$0")"
-RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$HOME/litellm-router}"
+STACK_ROOT="${LITELLM_STACK_ROOT:-$HOME/litellm-ollama-stack}"
+RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$STACK_ROOT/.runtime}"
 REAL_BIN="$HOME/.local/bin/${CLIENT_NAME}.real"
 
 case "$CLIENT_NAME" in

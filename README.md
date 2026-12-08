@@ -27,21 +27,29 @@ cd litellm-ollama-stack
 ./scripts/install.sh
 ```
 
-The installer creates the runtime directory `~/litellm-router`, generates a
-runtime-only LiteLLM master key if needed, creates a local PostgreSQL database,
-installs the pinned LiteLLM version in a virtualenv, renders launchd plists,
-and starts the services. It preserves an existing runtime `.env` and refuses
-to modify one that is missing required keys.
+The installer creates the ignored runtime directory
+`~/litellm-ollama-stack/.runtime`, generates a runtime-only LiteLLM master key
+if needed, creates a local PostgreSQL database, installs the pinned LiteLLM
+version in a virtualenv, renders launchd plists, and starts the services. It
+preserves an existing runtime `.env` and refuses to modify one that is missing
+required keys. Set `LITELLM_RUNTIME_DIR` to relocate the runtime while keeping
+the repository as the source of truth.
+
+The one-folder layout keeps tracked templates and documentation in the
+repository and machine-specific state in `.runtime/` (ignored by git):
+`.env`, `.venv`, rendered config/plists, logs, and backups. To relocate that
+state, export `LITELLM_RUNTIME_DIR` before running the installer and keep the
+same value in the login-shell environment used by the client wrappers.
 
 The default active model is `qwen2.5-coder:3b`, selected to keep full
 Cline-sized prompt TTFT under 30 seconds on a 16 GB M1 Pro. Clients see only
 the stable LiteLLM model id `auto`; LiteLLM alone chooses the underlying
 Ollama tag.
 
-The authenticated LiteLLM model catalog is intentionally also a single-entry
-list: `GET http://localhost:4000/v1/models` returns `auto` for the stack key.
-Client configuration must not add provider or model entries for Ollama,
-OpenRouter, or individual Ollama tags.
+The authenticated LiteLLM model catalog exposes `auto` plus the registered
+friendly explicit aliases. Client configuration must keep all requests on the
+local LiteLLM provider; it must not add direct Ollama/OpenRouter credentials or
+raw underlying model tags.
 
 The provider catalogs are constrained where the clients support it:
 OpenCode uses `enabled_providers: ["litellm"]`, and Hermes excludes its
@@ -57,15 +65,15 @@ To select another Ollama tag on first install:
 OLLAMA_MODEL=qwen2.5-coder:14b ./scripts/install.sh
 ```
 
-The rendered runtime config is at `~/litellm-router/config.yaml`. Edit that
-file for a deliberate runtime change; do not commit it if it contains private
-settings.
+The rendered runtime config is at
+`~/litellm-ollama-stack/.runtime/config.yaml`. Edit that file for a deliberate
+runtime change; do not commit it if it contains private settings.
 
 After installation, switch the active `auto` route without editing YAML:
 
 ```bash
-~/litellm-router/set-active-model.sh qwen2.5-coder:7b 12288
-~/litellm-router/set-active-model.sh qwen2.5-coder:3b 12288
+~/litellm-ollama-stack/.runtime/set-active-model.sh qwen2.5-coder:7b 12288
+~/litellm-ollama-stack/.runtime/set-active-model.sh qwen2.5-coder:3b 12288
 ```
 
 The switch script validates that the model is installed, creates
@@ -98,7 +106,7 @@ In Cline's provider settings, enter exactly:
 |---|---|
 | API Provider | `OpenAI Compatible` |
 | Base URL | `http://localhost:4000/v1` |
-| API Key | The runtime `LITELLM_MASTER_KEY` from `~/litellm-router/.env` |
+| API Key | The runtime `LITELLM_MASTER_KEY` from `~/litellm-ollama-stack/.runtime/.env` |
 | Model ID | `auto` |
 
 See [docs/cline.md](docs/cline.md). The guide does not automate Cline secret
@@ -124,9 +132,9 @@ The installer uses Homebrew for PostgreSQL and per-user launchd agents for the
 stack-owned Ollama server and LiteLLM:
 
 ```bash
-~/litellm-router/start-router.sh
-~/litellm-router/status.sh
-~/litellm-router/stop-router.sh
+~/litellm-ollama-stack/.runtime/start-router.sh
+~/litellm-ollama-stack/.runtime/status.sh
+~/litellm-ollama-stack/.runtime/stop-router.sh
 ```
 
 `start-router.sh` checks whether Ollama is already healthy and will not start a
@@ -143,8 +151,9 @@ kickstart a missing or unhealthy launchd service, then prewarm the exact
 
 ## Troubleshooting
 
-- Check all endpoints with `~/litellm-router/status.sh`.
-- Inspect `~/litellm-router/router.log` and `~/litellm-router/ollama.log`.
+- Check all endpoints with `~/litellm-ollama-stack/.runtime/status.sh`.
+- Inspect `~/litellm-ollama-stack/.runtime/router.log` and
+  `~/litellm-ollama-stack/.runtime/ollama.log`.
 - Confirm PostgreSQL with `brew services list` and `pg_isready`.
 - Confirm Ollama with `curl http://127.0.0.1:11434/api/version`.
 - Confirm LiteLLM with `curl http://127.0.0.1:4000/health/liveliness`.
@@ -161,9 +170,10 @@ default, so ordinary client launches do not repeatedly pay model-load latency.
 
 ## Security notes
 
-The master key and database URL live only in `~/litellm-router/.env` with mode
-600. Do not copy that file into this repository or paste the key into public
-issues. The default listeners bind to loopback only. Enabling OpenRouter or
+The master key and database URL live only in
+`~/litellm-ollama-stack/.runtime/.env` with mode 600. Do not copy that file
+into tracked repository files or paste the key into public issues. The default
+listeners bind to loopback only. Enabling OpenRouter or
 other cloud routing changes the data and cost boundary; add a key only in the
 runtime `.env` and review the routing policy first.
 
@@ -190,9 +200,10 @@ To remove generated runtime files, use the explicit confirmation flag:
 ./scripts/uninstall.sh --yes
 ```
 
-This removes `~/litellm-router`, including the runtime key and virtualenv. It
-does not uninstall Homebrew, Ollama, PostgreSQL, or the `litellm` PostgreSQL
-database. Remove those separately only when you are certain they are unused.
+This removes `~/litellm-ollama-stack/.runtime`, including the runtime key and
+virtualenv. It does not uninstall Homebrew, Ollama, PostgreSQL, or the
+`litellm` PostgreSQL database. Remove those separately only when you are
+certain they are unused.
 
 No license is included automatically. Select and add a license before public
 release unless the repository already has one.

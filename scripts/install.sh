@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$HOME/litellm-router}"
+RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$REPO_ROOT/.runtime}"
 OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5-coder:3b}"
 POSTGRES_FORMULA="${POSTGRES_FORMULA:-}"
 PYTHON_BIN="${PYTHON_BIN:-$(command -v python3 || true)}"

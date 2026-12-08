@@ -2,7 +2,8 @@
 set -euo pipefail
 umask 077
 
-RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$HOME/litellm-router}"
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$REPO_ROOT/.runtime}"
 LITELLM_BASE_URL="${LITELLM_BASE_URL:-http://127.0.0.1:4000}"
 OLLAMA_BASE_URL="${OLLAMA_BASE_URL:-http://127.0.0.1:11434}"
 KEEP_ALIVE="${LITELLM_PREWARM_KEEP_ALIVE:-4h}"

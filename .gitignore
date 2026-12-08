@@ -3,6 +3,7 @@
 !.env.example
 .venv/
 runtime/
+.runtime/
 logs/
 *.log
 *.pid

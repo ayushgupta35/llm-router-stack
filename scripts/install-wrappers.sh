@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$HOME/litellm-router}"
+RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$REPO_ROOT/.runtime}"
 LOCAL_BIN_DIR="${LITELLM_WRAPPER_BIN_DIR:-$HOME/.local/bin}"
 
 die() {

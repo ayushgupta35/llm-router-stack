@@ -11,6 +11,7 @@ scan() {
   local matches
   matches="$(find "$ROOT" -type f \
     ! -path "$ROOT/.git/*" \
+    ! -path "$ROOT/.runtime/*" \
     ! -path "$ROOT/scripts/check-secrets.sh" \
     -print0 | xargs -0 grep -IEn "$pattern" 2>/dev/null || true)"
   if [[ -n "$matches" ]]; then

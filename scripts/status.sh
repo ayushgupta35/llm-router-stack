@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$HOME/litellm-router}"
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$REPO_ROOT/.runtime}"
 UID_="$(id -u)"
 GUI_DOMAIN="gui/$UID_"
 ok=0
@@ -24,7 +25,8 @@ show_agent() {
 }
 
 show_agent local.litellm.router
-if launchctl print "$GUI_DOMAIN/com.ollama.ollama" >/dev/null 2>&1; then
+if launchctl print "$GUI_DOMAIN/com.ollama.ollama" 2>/dev/null |
+  grep -q 'state = running'; then
   show_agent com.ollama.ollama
 else
   show_agent local.ollama.serve

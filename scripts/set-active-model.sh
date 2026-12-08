@@ -2,7 +2,8 @@
 set -euo pipefail
 umask 077
 
-RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$HOME/litellm-router}"
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$REPO_ROOT/.runtime}"
 CONFIG="$RUNTIME_DIR/config.yaml"
 MODEL_TAG="${1:-}"
 NUM_CTX="${2:-}"

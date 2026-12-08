@@ -2,7 +2,8 @@
 set -euo pipefail
 umask 077
 
-RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$HOME/litellm-router}"
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$REPO_ROOT/.runtime}"
 LITELLM_BASE_URL="${LITELLM_BASE_URL:-http://127.0.0.1:4000}"
 CONFIG_FILE="$RUNTIME_DIR/config.yaml"
 BACKUP_FILE="$RUNTIME_DIR/config.yaml.bak-openrouter"
