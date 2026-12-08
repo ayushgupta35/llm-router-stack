@@ -40,9 +40,15 @@ Create the user-level configuration file
         }
       }
     }
-  }
+  },
+  "enabled_providers": ["litellm"]
 }
 ```
+
+`enabled_providers` is an OpenCode catalog allowlist, not just a default
+selection. With the value above, built-in OpenCode free, Anthropic, OpenAI,
+and other provider entries are not selectable; `opencode models` should print
+only `litellm/auto`.
 
 Export `LITELLM_MASTER_KEY` from the runtime `.env` created by the stack
 installer before starting OpenCode. Keep the value out of this repository and

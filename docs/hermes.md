@@ -43,6 +43,65 @@ model:
 
 agent:
   reasoning_effort: "none"
+
+model_catalog:
+  excluded_providers:
+    # Exclude every built-in provider and local llama.cpp alias. The explicit
+    # custom row below remains the only selectable provider for this profile.
+    - nous
+    - fireworks
+    - openrouter
+    - moa
+    - novita
+    - lmstudio
+    - anthropic
+    - openai-codex
+    - openai-api
+    - alibaba
+    - xai-oauth
+    - xiaomi
+    - tencent-tokenhub
+    - tencent-tokenplan
+    - nvidia
+    - huggingface
+    - gemini
+    - vertex
+    - deepseek
+    - xai
+    - zai
+    - kimi-coding
+    - kimi-coding-cn
+    - stepfun
+    - minimax
+    - minimax-oauth
+    - minimax-cn
+    - ollama-cloud
+    - arcee
+    - gmi
+    - kilocode
+    - opencode-zen
+    - opencode-go
+    - bedrock
+    - azure-foundry
+    - ai-gateway
+    - qwen-oauth
+    - actual
+    - alibaba-cn
+    - alibaba-token-plan
+    - alibaba-token-plan-cn
+    - alibaba-coding-plan
+    - alibaba-coding-plan-cn
+    - commandcode
+    - commandcode-anthropic
+    - deepinfra
+    - meta-ai
+    - nebius-token-factory
+    - router
+    - solstice
+    - upstage
+    - llama-cpp
+    - llama.cpp
+    - llamacpp
 ```
 
 The active Hermes profile has exactly one provider (`custom`) and one model
@@ -50,6 +109,11 @@ The active Hermes profile has exactly one provider (`custom`) and one model
 internal LiteLLM change with
 `~/litellm-router/set-active-model.sh`; it does not create an `auto-*` Hermes
 choice.
+
+`model_catalog.excluded_providers` is Hermes' supported provider-picker
+allowlist mechanism. It hides built-in provider rows without changing request
+routing. Hermes still displays its non-provider actions (for example reasoning
+configuration and cancel), and its explicit `custom` row is retained.
 
 The Qwen2.5-Coder Ollama templates currently emit tool requests as
 `<tool_call>` JSON text, while this LiteLLM/OpenAI-compatible path does not

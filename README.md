@@ -43,6 +43,14 @@ list: `GET http://localhost:4000/v1/models` returns `auto` for the stack key.
 Client configuration must not add provider or model entries for Ollama,
 OpenRouter, or individual Ollama tags.
 
+The provider catalogs are constrained where the clients support it:
+OpenCode uses `enabled_providers: ["litellm"]`, and Hermes excludes its
+built-in provider slugs through `model_catalog.excluded_providers`. Claude Code
+has no supported catalog-hide setting, so its built-in picker entries may
+remain visible even though its configured endpoint and effective model are
+only LiteLLM/`auto`. See the client guides for the exact settings and
+limitations.
+
 To select another Ollama tag on first install:
 
 ```bash

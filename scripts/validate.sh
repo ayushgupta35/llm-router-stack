@@ -75,8 +75,11 @@ grep -q 'qwen2.5-coder:3b' "$ROOT/config/config.example.yaml"
 grep -q 'model_name: auto' "$ROOT/config/config.example.yaml"
 grep -q '"model": "litellm/auto"' "$ROOT/docs/opencode.md"
 grep -q '"auto": {' "$ROOT/docs/opencode.md"
+grep -q '"enabled_providers": \["litellm"\]' "$ROOT/docs/opencode.md"
 grep -q 'ANTHROPIC_MODEL="auto"' "$ROOT/docs/claude-code.md"
 grep -q 'provider (`custom`) and one model' "$ROOT/docs/hermes.md"
+grep -q 'excluded_providers:' "$ROOT/docs/hermes.md"
+grep -q 'does not expose a supported user setting' "$ROOT/docs/claude-code.md"
 if grep -R -n -E 'auto-(3b|7b|14b)|local-qwen-coder' \
   "$ROOT/README.md" "$ROOT/config" "$ROOT/docs" "$ROOT/scripts" \
   --exclude='validate.sh' >/dev/null 2>&1; then

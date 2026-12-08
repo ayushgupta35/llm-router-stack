@@ -38,6 +38,13 @@ setup: the `ANTHROPIC_*` variables define its sole provider, and all effective
 model values are exactly `auto`. The custom-model metadata is retained only for
 Claude Code compatibility.
 
+Claude Code does not expose a supported user setting to remove its built-in
+model aliases or third-party provider choices from the CLI picker. The local
+configuration therefore constrains routing and the effective model to
+LiteLLM/`auto`, but cannot make those built-in UI entries disappear. Do not
+edit the installed Claude Code bundle to attempt this; upgrades would replace
+unsupported changes.
+
 Claude Code appends `/v1/messages` and `/v1/models` to `ANTHROPIC_BASE_URL`.
 Therefore its environment variable must use the gateway root
 `http://localhost:4000`, even though the effective API base is the requested
