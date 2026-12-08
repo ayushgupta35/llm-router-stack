@@ -3,6 +3,9 @@
 OpenCode is configured as an OpenAI-compatible client of the local LiteLLM
 proxy. It uses the same stable `auto` model alias as Cline. The example below
 uses the V1 schema emitted by the current official installer.
+The `provider` object intentionally contains exactly one provider (`litellm`)
+and exactly one model (`auto`); do not add Ollama, OpenRouter, or
+underlying-model entries here.
 
 ## Install
 

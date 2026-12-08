@@ -38,6 +38,11 @@ Cline-sized prompt TTFT under 30 seconds on a 16 GB M1 Pro. Clients see only
 the stable LiteLLM model id `auto`; LiteLLM alone chooses the underlying
 Ollama tag.
 
+The authenticated LiteLLM model catalog is intentionally also a single-entry
+list: `GET http://localhost:4000/v1/models` returns `auto` for the stack key.
+Client configuration must not add provider or model entries for Ollama,
+OpenRouter, or individual Ollama tags.
+
 To select another Ollama tag on first install:
 
 ```bash
