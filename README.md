@@ -41,6 +41,9 @@ repository and machine-specific state in `.runtime/` (ignored by git):
 state, export `LITELLM_RUNTIME_DIR` before running the installer and keep the
 same value in the login-shell environment used by the client wrappers.
 
+The tracked [`dependencies.env`](dependencies.env) records this non-secret
+package/runtime contract; it is not a copy of `.runtime/.env`.
+
 The default active model is `qwen2.5-coder:3b`, selected to keep full
 Cline-sized prompt TTFT under 30 seconds on a 16 GB M1 Pro. Clients see only
 the stable LiteLLM model id `auto`; LiteLLM alone chooses the underlying

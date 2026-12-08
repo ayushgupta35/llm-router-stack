@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 required=(
   README.md
+  dependencies.env
   .env.example
   .gitignore
   requirements.txt
