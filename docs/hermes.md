@@ -107,7 +107,7 @@ model_catalog:
 The active Hermes profile has exactly one provider (`LiteLLM`) and the seven
 friendly model entries above. `auto` remains the default. Changing from the
 fast 3B model to a larger Ollama model is an internal LiteLLM change with
-`~/litellm-ollama-stack/.runtime/set-active-model.sh`; it does not create an `auto-*` Hermes
+`~/llm-router-stack/.runtime/set-active-model.sh`; it does not create an `auto-*` Hermes
 choice.
 
 `model_catalog.excluded_providers` is Hermes' supported provider-picker

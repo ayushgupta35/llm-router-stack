@@ -26,8 +26,8 @@ The key is never copied into this repository or passed as a command-line
 argument. Then run:
 
 ```bash
-~/litellm-ollama-stack/scripts/configure-openrouter.sh
-~/litellm-ollama-stack/.runtime/start-router.sh
+~/llm-router-stack/scripts/configure-openrouter.sh
+~/llm-router-stack/.runtime/start-router.sh
 ```
 
 The script verifies the named credential through LiteLLM, preserves the current
@@ -76,7 +76,7 @@ it:
 
 ```bash
 curl http://127.0.0.1:4000/v1/models
-~/litellm-ollama-stack/.runtime/start-router.sh status
+~/llm-router-stack/.runtime/status.sh
 ```
 
 The authenticated `/v1/models` catalog should expose `auto`, `Qwen 2.5 Coder 3B`,
@@ -84,12 +84,12 @@ and the five explicit friendly names. Direct calls to those names use the existi
 credential and should be tested with a harmless minimal completion.
 
 Before changing the runtime file, the script creates
-`~/litellm-ollama-stack/.runtime/config.yaml.bak-openrouter`. To restore the previous local
+`~/llm-router-stack/.runtime/config.yaml.bak-openrouter`. To restore the previous local
 configuration:
 
 ```bash
-~/litellm-ollama-stack/scripts/configure-openrouter.sh rollback
-~/litellm-ollama-stack/.runtime/start-router.sh
+~/llm-router-stack/scripts/configure-openrouter.sh rollback
+~/llm-router-stack/.runtime/start-router.sh
 ```
 
 The runtime config and LiteLLM database are machine state and are intentionally

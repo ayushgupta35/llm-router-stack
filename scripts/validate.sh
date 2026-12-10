@@ -4,6 +4,8 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 required=(
   README.md
+  CONTRIBUTING.md
+  SECURITY.md
   dependencies.env
   .env.example
   .gitignore
@@ -68,10 +70,13 @@ grep -q 'auto' "$ROOT/docs/cline.md"
 grep -q 'localhost:4000/v1' "$ROOT/docs/opencode.md"
 grep -q 'localhost:4000/v1' "$ROOT/docs/claude-code.md"
 grep -q 'localhost:4000/v1' "$ROOT/docs/hermes.md"
-grep -q 'machine-specific' "$ROOT/docs/architecture.md"
+grep -q 'Tracked files contain templates and scripts only' "$ROOT/docs/architecture.md"
 grep -q 'docs/prewarm.md' "$ROOT/README.md"
 grep -q 'docs/openrouter.md' "$ROOT/README.md"
 grep -q 'docs/lite-cli.md' "$ROOT/README.md"
+grep -q 'ayushgupta35/llm-router-stack' "$ROOT/README.md"
+grep -q 'CONTRIBUTING.md' "$ROOT/README.md"
+grep -q 'SECURITY.md' "$ROOT/README.md"
 grep -q 'lite login --pkce' "$ROOT/docs/lite-cli.md"
 grep -q 'macOS Keychain' "$ROOT/docs/lite-cli.md"
 grep -q 'LITELLM_PROXY_API_KEY' "$ROOT/docs/lite-cli.md"

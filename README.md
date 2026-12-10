@@ -1,218 +1,295 @@
-# Local LiteLLM + Ollama stack
+# LiteLLM + Ollama Stack
 
-This repository packages a reproducible macOS stack for routing Cline,
-OpenCode, Claude Code, and Hermes Agent requests through LiteLLM to one local
-Ollama model, with PostgreSQL-backed LiteLLM usage logging. The stable model id
-exposed to clients is `auto`; the installer renders it to the selected Ollama
-model tag.
+A reproducible macOS stack for routing local and optional cloud model traffic
+through [LiteLLM](https://github.com/BerriAI/litellm), with
+[Ollama](https://ollama.com/) for local inference and PostgreSQL-backed usage
+records.
 
-This repository intentionally contains no secrets, model files, PostgreSQL
-data, virtual environments, logs, or machine-specific launchd paths.
+The project gives Cline, OpenCode, Claude Code, Hermes, and the optional Lite
+CLI one stable model contract: `auto`. LiteLLM keeps provider credentials and
+model selection server-side, while the clients use an OpenAI-compatible or
+Anthropic-compatible local endpoint.
+
+> **Scope:** This repository contains source scripts, safe configuration
+> templates, and documentation. Generated runtime state, credentials, logs,
+> virtual environments, databases, and model files are intentionally ignored.
+
+## Highlights
+
+- **Local-first inference:** LiteLLM routes `auto` to an Ollama coding model.
+- **Optional cloud fallback:** the OpenRouter onboarding script can add
+  discoverable friendly aliases and a complexity-based cloud pool.
+- **Command-triggered prewarm:** wrappers ensure launchd services are healthy
+  and load the local model before `opencode`, `claude`, or `hermes` starts.
+- **One-folder layout:** tracked source stays in the repository; generated
+  state lives in an ignored runtime directory.
+- **Operational safeguards:** no duplicate daemons, bounded model keep-alive,
+  PostgreSQL retention limits, rollback backups, and secret scans.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Clients[Cline / OpenCode / Claude / Hermes / Lite CLI] -->|local API| L[LiteLLM proxy]
+    L -->|ollama_chat| O[Ollama]
+    O --> M[Local model]
+    L -. optional complexity routing .-> R[OpenRouter]
+    L -->|usage logs| P[(PostgreSQL)]
+    D[launchd] --> L
+    D --> O
+```
+
+By default, the stack is local-only: `auto` points to the selected Ollama
+deployment. OpenRouter is opt-in and requires a server-side LiteLLM credential
+named `OpenRouter`. When enabled, simple and medium requests remain local;
+complex and reasoning tiers can use the configured local/cloud pool, with local
+fallbacks for provider failures. See [docs/openrouter.md](docs/openrouter.md).
+
+## Supported clients
+
+| Client | Protocol | Notes |
+|---|---|---|
+| Cline in VS Code | OpenAI-compatible | Configure the `OpenAI Compatible` provider. |
+| OpenCode | OpenAI-compatible | One LiteLLM provider with `auto` and friendly aliases. |
+| Claude Code | Anthropic Messages | Uses the gateway root; LiteLLM serves `/v1/messages`. |
+| Hermes Agent | OpenAI-compatible | Custom provider, streaming enabled, reasoning disabled for the local route. |
+| Lite CLI / Codex | LiteLLM CLI | Optional key-based or PKCE login; see [docs/lite-cli.md](docs/lite-cli.md). |
+
+Client-specific setup is documented in [docs](docs/):
+[Cline](docs/cline.md), [OpenCode](docs/opencode.md),
+[Claude Code](docs/claude-code.md), and [Hermes](docs/hermes.md).
 
 ## Quick start
 
-Prerequisites:
+### Prerequisites
 
-- macOS with a logged-in user session.
-- Homebrew.
-- Python 3.11 or newer available as `python3`.
-- Ollama installed or permission to let the installer install it.
-- VS Code with Cline, or one of the documented CLI clients.
+- macOS with a logged-in user session
+- Homebrew
+- Python 3.11 or newer
+- `curl` and `launchctl`
+- Ollama, or permission for the installer to install it
+- One supported client, if you plan to use the client wrappers
 
-Install and start:
+PostgreSQL is installed or reused by the installer through Homebrew. The
+installer does not download model weights unless Ollama needs them for the
+selected model.
+
+### Install
 
 ```bash
-git clone <your-future-repository-url> litellm-ollama-stack
-cd litellm-ollama-stack
+git clone https://github.com/ayushgupta35/llm-router-stack.git
+cd llm-router-stack
 ./scripts/install.sh
 ```
 
-The installer creates the ignored runtime directory
-`~/litellm-ollama-stack/.runtime`, generates a runtime-only LiteLLM master key
-if needed, creates a local PostgreSQL database, installs the pinned LiteLLM
-version in a virtualenv, renders launchd plists, and starts the services. It
-preserves an existing runtime `.env` and refuses to modify one that is missing
-required keys. Set `LITELLM_RUNTIME_DIR` to relocate the runtime while keeping
-the repository as the source of truth.
+The installer:
 
-The one-folder layout keeps tracked templates and documentation in the
-repository and machine-specific state in `.runtime/` (ignored by git):
-`.env`, `.venv`, rendered config/plists, logs, and backups. To relocate that
-state, export `LITELLM_RUNTIME_DIR` before running the installer and keep the
-same value in the login-shell environment used by the client wrappers.
+1. Creates an ignored `.runtime/` directory.
+2. Generates a runtime-only LiteLLM key if one does not already exist.
+3. Starts or reuses PostgreSQL and the stack-owned launchd agents.
+4. Creates a LiteLLM virtual environment and renders the runtime config.
+5. Installs the `opencode`, `claude`, and `hermes` prewarm wrappers.
 
-The tracked [`dependencies.env`](dependencies.env) records this non-secret
-package/runtime contract; it is not a copy of `.runtime/.env`.
-
-The default active model is `qwen2.5-coder:3b`, selected to keep full
-Cline-sized prompt TTFT under 30 seconds on a 16 GB M1 Pro. Clients see only
-the stable LiteLLM model id `auto`; LiteLLM alone chooses the underlying
-Ollama tag.
-
-The authenticated LiteLLM model catalog exposes `auto` plus the registered
-friendly explicit aliases. Client configuration must keep all requests on the
-local LiteLLM provider; it must not add direct Ollama/OpenRouter credentials or
-raw underlying model tags.
-
-The provider catalogs are constrained where the clients support it:
-OpenCode uses `enabled_providers: ["litellm"]`, and Hermes excludes its
-built-in provider slugs through `model_catalog.excluded_providers`. Claude Code
-has no supported catalog-hide setting, so its built-in picker entries may
-remain visible even though its configured endpoint and effective model are
-only LiteLLM/`auto`. See the client guides for the exact settings and
-limitations.
-
-To select another Ollama tag on first install:
+The default local deployment is `qwen2.5-coder:3b` behind the public model id
+`auto`. To choose another installed or downloadable Ollama tag at first
+install:
 
 ```bash
-OLLAMA_MODEL=qwen2.5-coder:14b ./scripts/install.sh
+OLLAMA_MODEL=qwen2.5-coder:7b ./scripts/install.sh
 ```
 
-The rendered runtime config is at
-`~/litellm-ollama-stack/.runtime/config.yaml`. Edit that file for a deliberate
-runtime change; do not commit it if it contains private settings.
+The installer preserves an existing runtime environment and configuration. It
+does not overwrite credentials or silently replace a running service.
 
-After installation, switch the active `auto` route without editing YAML:
-
-```bash
-~/litellm-ollama-stack/.runtime/set-active-model.sh qwen2.5-coder:7b 12288
-~/litellm-ollama-stack/.runtime/set-active-model.sh qwen2.5-coder:3b 12288
-```
-
-The switch script validates that the model is installed, creates
-`config.yaml.bak`, restarts only LiteLLM, and waits for readiness. This is an
-internal rollback control; it does not add another client-visible model.
-
-The installer also installs command-triggered prewarm wrappers for
-`opencode`, `claude`, and `hermes` in `~/.local/bin`. The wrappers leave the
-real launchers available as `*.real`, verify the registered `auto` model, and
-wait for it to be resident before handing off to the client. See
-[docs/prewarm.md](docs/prewarm.md).
-
-## Client setup
-
-All clients use the same local proxy and model alias:
-
-| Client | Guide |
-|---|---|
-| Cline in VS Code | [docs/cline.md](docs/cline.md) |
-| Lite CLI and PKCE login | [docs/lite-cli.md](docs/lite-cli.md) |
-| OpenRouter cloud onboarding | [docs/openrouter.md](docs/openrouter.md) |
-| OpenCode | [docs/opencode.md](docs/opencode.md) |
-| Claude Code CLI | [docs/claude-code.md](docs/claude-code.md) |
-| Hermes Agent | [docs/hermes.md](docs/hermes.md) |
-
-### Cline values
-
-In Cline's provider settings, enter exactly:
-
-| Field | Value |
-|---|---|
-| API Provider | `OpenAI Compatible` |
-| Base URL | `http://localhost:4000/v1` |
-| API Key | The runtime `LITELLM_MASTER_KEY` from `~/litellm-ollama-stack/.runtime/.env` |
-| Model ID | `auto` |
-
-See [docs/cline.md](docs/cline.md). The guide does not automate Cline secret
-storage.
-
-The CLI guides use environment/configuration mechanisms that reference the
-runtime key without adding it to this repository. The optional official
-`lite` CLI can also use a browser-based PKCE credential stored in macOS
-Keychain; see [docs/lite-cli.md](docs/lite-cli.md). This does not change the
-public `auto` route or expose the OpenRouter credential.
-
-## How `auto` works
-
-`auto` is a LiteLLM `model_name`, not an Ollama model tag. The base config maps
-it to `ollama_chat/<selected-tag>` and sends requests to
-`http://127.0.0.1:11434`. After the opt-in OpenRouter onboarding script, `auto`
-becomes a supported LiteLLM complexity-router entry whose simple/medium tiers
-use `Qwen 2.5 Coder 3B` and whose complex/reasoning tiers use a
-`simple-shuffle` pool containing the local model and registered cloud models.
-`auto` remains the recommended local-first default, while the five registered
-cloud aliases are also visible for explicit authenticated requests.
-
-## Service lifecycle
-
-The installer uses Homebrew for PostgreSQL and per-user launchd agents for the
-stack-owned Ollama server and LiteLLM:
+### Verify
 
 ```bash
-~/litellm-ollama-stack/.runtime/start-router.sh
-~/litellm-ollama-stack/.runtime/status.sh
-~/litellm-ollama-stack/.runtime/stop-router.sh
-```
-
-`start-router.sh` checks whether Ollama is already healthy and will not start a
-duplicate server. If the official Ollama app service is loaded, it reuses that
-service; otherwise it bootstraps the generated `local.ollama.serve` agent.
-Stopping the stack only unloads the stack-owned agent, not an app-managed
-`com.ollama.ollama` service. PostgreSQL is managed by Homebrew and is left
-running independently.
-
-The client wrappers use the same no-duplicate policy on demand. They only
-kickstart a missing or unhealthy launchd service, then prewarm the exact
-`auto` deployment through LiteLLM. A resident model is detected via Ollama
-`/api/ps` and is not prewarmed again.
-
-## Troubleshooting
-
-- Check all endpoints with `~/litellm-ollama-stack/.runtime/status.sh`.
-- Inspect `~/litellm-ollama-stack/.runtime/router.log` and
-  `~/litellm-ollama-stack/.runtime/ollama.log`.
-- Confirm PostgreSQL with `brew services list` and `pg_isready`.
-- Confirm Ollama with `curl http://127.0.0.1:11434/api/version`.
-- Confirm LiteLLM with `curl http://127.0.0.1:4000/health/liveliness`.
-- If Cline receives a 401, use the exact key from the runtime `.env`.
-- If a first request is slow, check that the command resolves to the wrapper
-  with `type -a opencode`, `type -a claude`, or `type -a hermes`; see
-  [docs/prewarm.md](docs/prewarm.md) for prewarm diagnostics.
-- If context errors occur, verify `num_ctx: 16384` in the rendered config and
-  confirm the selected Ollama model supports the requested context.
-
-The LiteLLM request timeout is 900 seconds to tolerate long local generation.
-The wrapper-triggered prewarm keeps the active model loaded for four hours by
-default, so ordinary client launches do not repeatedly pay model-load latency.
-
-## Security notes
-
-The live master key and database URL are read from
-`~/litellm-ollama-stack/.runtime/.env` with mode 600. The ignored root
-`~/litellm-ollama-stack/.env` is a user-editable credentials file, but launchd
-does not read it automatically; keep the runtime file authoritative. Do not
-copy either file into tracked repository files or paste keys into public
-issues. The default listeners bind to loopback only. Enabling OpenRouter or
-other cloud routing changes the data and cost boundary; add a key only in the
-runtime `.env` and review the routing policy first.
-
-## Data retention
-
-LiteLLM raw request rows in `LiteLLM_SpendLogs` and `SpendLogDelivery` are
-pruned after 90 days by daily cleanup. Daily aggregate token, request, and
-spend tables remain for year-long queries. Exact per-request detail expires;
-long-term aggregate totals remain. See [docs/retention.md](docs/retention.md).
-
-## Validation and cleanup
-
-Run repository-only checks without downloading a model:
-
-```bash
+./.runtime/status.sh
 ./scripts/validate.sh
 ./scripts/check-secrets.sh
 git diff --check
 ```
 
-To remove generated runtime files, use the explicit confirmation flag:
+For a harmless authenticated completion, load the runtime key into the
+environment without putting it in shell arguments:
+
+```bash
+set -a
+source .runtime/.env
+set +a
+LITELLM_BASE_URL="${LITELLM_BASE_URL:-http://127.0.0.1:4000}"
+curl -fsS "$LITELLM_BASE_URL/v1/chat/completions" \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"auto","messages":[{"role":"user","content":"Reply with exactly: OK"}],"stream":false}'
+```
+
+`LITELLM_BASE_URL` is optional in this example; set it to the proxy address
+when using a non-default runtime location or port. Never paste the key into
+tracked files, command history, issue reports, or screenshots.
+
+## Configuration and runtime layout
+
+The repository contains:
+
+- `config/config.example.yaml`: safe LiteLLM configuration template.
+- `deploy/launchd/*.template`: launchd templates rendered for the current host.
+- `scripts/`: installer, lifecycle, prewarm, model-switch, and validation tools.
+- `docs/`: client, routing, retention, and operational guides.
+- `dependencies.env`: tracked, non-secret package and service contract.
+
+The installer-generated `.runtime/` directory is ignored and contains:
+
+- `.env` with the LiteLLM key and database URL
+- `.venv` and generated launchd plists
+- rendered `config.yaml`
+- service logs, backups, and transient state
+
+To keep runtime state elsewhere, set the same path for install and later
+wrapper invocations:
+
+```bash
+export LITELLM_RUNTIME_DIR="$HOME/.local/share/llm-router-stack"
+./scripts/install.sh
+```
+
+The root `.env` is also ignored and is useful as a user-editable credential
+template. The live launchd service reads the runtime `.env`; do not assume the
+root file changes a running installation.
+
+## Model catalog and `auto`
+
+The public contract is intentionally small:
+
+- `auto`: local-first automatic routing.
+- `Qwen 2.5 Coder 3B`: the default local alias after cloud onboarding.
+- `Amazon Ergo`
+- `DeepSeek V4.1 Flash 1017`
+- `Claude Haiku 5.5`
+- `Nemotron 3.5 Lightning (Free)`
+- `GPT-OSS 120B`
+
+The five cloud aliases are available only after the opt-in OpenRouter setup.
+Underlying Ollama and OpenRouter ids remain in LiteLLM configuration; clients
+do not need provider credentials or raw upstream ids.
+
+Change the private local deployment behind `auto` without changing clients:
+
+```bash
+./.runtime/set-active-model.sh qwen2.5-coder:3b 12288
+./.runtime/set-active-model.sh qwen2.5-coder:7b 12288
+```
+
+The script validates the Ollama tag, backs up the runtime config, restarts only
+LiteLLM, and leaves the public model id as `auto`.
+
+## OpenRouter onboarding
+
+1. Add an OpenRouter key to LiteLLM's credential store with the exact name
+   `OpenRouter`.
+2. Run the repository-managed onboarding script:
+
+   ```bash
+   ./scripts/configure-openrouter.sh enable
+   ./.runtime/start-router.sh
+   ```
+
+3. Verify the authenticated `/v1/models` response and test explicit aliases
+   with harmless prompts.
+
+The script fetches current pricing from the official OpenRouter catalog,
+preserves the local deployment, and creates a rollback backup before changing
+the runtime config. Gemini Hydrogen is not included because the requested name
+does not identify one unique current OpenRouter model. Details and rollback are
+in [docs/openrouter.md](docs/openrouter.md).
+
+## Prewarm and latency
+
+`scripts/install-wrappers.sh` places wrappers before the real client binaries
+in `PATH`. On invocation, each wrapper:
+
+1. Reuses or kickstarts the existing launchd services.
+2. Confirms the registered `auto` deployment.
+3. Checks Ollama `/api/ps`.
+4. Sends one minimal warm-up request only when the model is not resident.
+5. Waits for residency before handing arguments to the real client.
+
+The default keep-alive is four hours. This trades idle memory for lower first
+prompt latency; set `LITELLM_PREWARM_KEEP_ALIVE` or
+`LITELLM_PREWARM_SKIP=1` when appropriate. See [docs/prewarm.md](docs/prewarm.md).
+
+## Observability and retention
+
+LiteLLM records request usage in PostgreSQL. Exact request rows are retained
+for 90 days and cleaned daily; aggregate usage tables are retained longer.
+See [docs/retention.md](docs/retention.md).
+
+Useful local checks:
+
+```bash
+./.runtime/status.sh
+curl -fsS http://127.0.0.1:11434/api/version
+curl -fsS http://127.0.0.1:4000/health/liveliness
+pg_isready -h 127.0.0.1 -p 5432
+```
+
+The default listeners bind to loopback. Do not expose them directly to a
+network without adding authentication, TLS, and an access-control boundary.
+
+## Lite CLI and keyless login
+
+The official `litellm[cli]` package can be installed in an isolated user-local
+environment. It supports:
+
+- API-key access through `LITELLM_PROXY_API_KEY`.
+- Browser-based OAuth authorization-code + PKCE through
+  `lite login --pkce`, with the credential stored in the operating system
+  keychain when available.
+
+PKCE requires the proxy's CLI-auth discovery endpoint and a configured identity
+provider or LiteLLM login flow. It does not create another virtual key and does
+not expose the OpenRouter credential. See [docs/lite-cli.md](docs/lite-cli.md).
+
+## Troubleshooting
+
+- **401 from a client:** verify the runtime key source and endpoint; do not
+  copy the key into client config committed to git.
+- **Slow first prompt:** confirm the wrapper resolves first with
+  `type -a opencode`, `type -a claude`, or `type -a hermes`, then inspect
+  `/api/ps` and [docs/prewarm.md](docs/prewarm.md).
+- **Claude Code path errors:** keep `ANTHROPIC_BASE_URL` at the gateway root,
+  not `/v1`; Claude appends `/v1/messages`.
+- **Missing cloud models:** verify the LiteLLM credential is named
+  `OpenRouter`, rerun the onboarding script, and inspect its rollback backup.
+- **Service conflict:** use `.runtime/status.sh`; do not start a second
+  Ollama or LiteLLM process manually.
+
+## Security and privacy
+
+Read [SECURITY.md](SECURITY.md) before reporting a vulnerability. Never commit
+`.env`, `.runtime/`, logs, databases, model files, launchd output, or API
+credentials. The OpenRouter key remains in LiteLLM's credential store and is
+not copied into client configuration.
+
+## Maintenance and cleanup
+
+Update the pinned LiteLLM version in `requirements.txt` and
+`dependencies.env` together, then rerun the repository checks. Refresh cloud
+pricing by rerunning the OpenRouter onboarding script.
+
+To remove generated stack state without uninstalling Homebrew, Ollama, or
+PostgreSQL:
 
 ```bash
 ./scripts/uninstall.sh --yes
 ```
 
-This removes `~/litellm-ollama-stack/.runtime`, including the runtime key and
-virtualenv. It does not uninstall Homebrew, Ollama, PostgreSQL, or the
-`litellm` PostgreSQL database. Remove those separately only when you are
-certain they are unused.
+This removes the ignored runtime directory and its credentials. Review the
+script before running it on a shared machine.
 
-No license is included automatically. Select and add a license before public
-release unless the repository already has one.
+## Contributing and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the documentation and validation
+workflow. This repository does not currently include a license file. Before
+redistributing or accepting outside contributions, the maintainers should
+choose and add an explicit open-source license.

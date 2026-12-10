@@ -1,9 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# litellm-ollama-stack prewarm wrapper
+# llm-router-stack prewarm wrapper
 CLIENT_NAME="$(basename -- "$0")"
-STACK_ROOT="${LITELLM_STACK_ROOT:-$HOME/litellm-ollama-stack}"
+if [[ -n "${LITELLM_STACK_ROOT:-}" ]]; then
+  STACK_ROOT="$LITELLM_STACK_ROOT"
+elif [[ -d "$HOME/llm-router-stack" ]]; then
+  STACK_ROOT="$HOME/llm-router-stack"
+else
+  # Backward-compatible fallback for installations made before the rename.
+  STACK_ROOT="$HOME/litellm-ollama-stack"
+fi
 RUNTIME_DIR="${LITELLM_RUNTIME_DIR:-$STACK_ROOT/.runtime}"
 REAL_BIN="$HOME/.local/bin/${CLIENT_NAME}.real"
 

@@ -32,7 +32,7 @@ export ANTHROPIC_CUSTOM_MODEL_OPTION_NAME="LiteLLM auto"
 ```
 
 `LITELLM_MASTER_KEY` should be loaded from the ignored runtime `.env` at
-`~/litellm-ollama-stack/.runtime/.env` created by the stack installer. Do not
+`~/llm-router-stack/.runtime/.env` created by the stack installer. Do not
 copy the key into tracked repository files or commit a settings file containing
 it. Claude Code has no separate local provider catalog in this
 setup: the `ANTHROPIC_*` variables define its sole provider, and all effective
