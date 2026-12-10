@@ -69,7 +69,7 @@ selection. With the value above, built-in OpenCode free, Anthropic, OpenAI,
 and other provider entries are not selectable; `opencode models litellm`
 should print the seven entries above.
 
-Export `LITELLM_MASTER_KEY` from the runtime `.env` created by the stack
+Export `LITELLM_MASTER_KEY` from the runtime `.env` created by the router
 installer before starting OpenCode. Keep the value out of this repository and
 do not paste it into shell history or documentation.
 
@@ -81,6 +81,6 @@ opencode run --model litellm/auto "Reply with exactly: OK"
 ```
 
 The request should be routed through `http://localhost:4000/v1`; do not start a
-second LiteLLM or Ollama service. When `opencode` resolves to the stack wrapper,
+second LiteLLM or Ollama service. When `opencode` resolves to the router wrapper,
 it ensures both services are ready and prewarms `auto` before the command
 starts. See [prewarm.md](prewarm.md).

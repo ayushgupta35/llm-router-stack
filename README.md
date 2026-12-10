@@ -1,6 +1,6 @@
-# LiteLLM + Ollama Stack
+# Ollama LiteLLM Router
 
-A reproducible macOS stack for routing local and optional cloud model traffic
+A reproducible macOS router for local and optional cloud model traffic
 through [LiteLLM](https://github.com/BerriAI/litellm), with
 [Ollama](https://ollama.com/) for local inference and PostgreSQL-backed usage
 records.
@@ -39,7 +39,7 @@ flowchart LR
     D --> O
 ```
 
-By default, the stack is local-only: `auto` points to the selected Ollama
+By default, the router is local-only: `auto` points to the selected Ollama
 deployment. OpenRouter is opt-in and requires a server-side LiteLLM credential
 named `OpenRouter`. When enabled, simple and medium requests remain local;
 complex and reasoning tiers can use the configured local/cloud pool, with local
@@ -77,8 +77,8 @@ selected model.
 ### Install
 
 ```bash
-git clone https://github.com/ayushgupta35/llm-router-stack.git
-cd llm-router-stack
+git clone https://github.com/ayushgupta35/ollama-litellm-router.git
+cd ollama-litellm-router
 ./scripts/install.sh
 ```
 
@@ -86,7 +86,7 @@ The installer:
 
 1. Creates an ignored `.runtime/` directory.
 2. Generates a runtime-only LiteLLM key if one does not already exist.
-3. Starts or reuses PostgreSQL and the stack-owned launchd agents.
+3. Starts or reuses PostgreSQL and the router-managed launchd agents.
 4. Creates a LiteLLM virtual environment and renders the runtime config.
 5. Installs the `opencode`, `claude`, and `hermes` prewarm wrappers.
 
@@ -149,7 +149,7 @@ To keep runtime state elsewhere, set the same path for install and later
 wrapper invocations:
 
 ```bash
-export LITELLM_RUNTIME_DIR="$HOME/.local/share/llm-router-stack"
+export LITELLM_RUNTIME_DIR="$HOME/.local/share/ollama-litellm-router"
 ./scripts/install.sh
 ```
 
@@ -277,7 +277,7 @@ Update the pinned LiteLLM version in `requirements.txt` and
 `dependencies.env` together, then rerun the repository checks. Refresh cloud
 pricing by rerunning the OpenRouter onboarding script.
 
-To remove generated stack state without uninstalling Homebrew, Ollama, or
+To remove generated router state without uninstalling Homebrew, Ollama, or
 PostgreSQL:
 
 ```bash
@@ -290,6 +290,5 @@ script before running it on a shared machine.
 ## Contributing and license
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the documentation and validation
-workflow. This repository does not currently include a license file. Before
-redistributing or accepting outside contributions, the maintainers should
-choose and add an explicit open-source license.
+workflow. The repository is licensed under the
+[Apache License 2.0](LICENSE), with copyright held by Ayush Gupta, 2026.

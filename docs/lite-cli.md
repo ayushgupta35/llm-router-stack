@@ -34,7 +34,7 @@ clients. Keep it in the environment rather than in command arguments:
 
 ```bash
 set -a
-source "$HOME/llm-router-stack/.runtime/.env"
+source "$HOME/ollama-litellm-router/.runtime/.env"
 set +a
 export LITELLM_PROXY_URL=http://127.0.0.1:4000
 export LITELLM_PROXY_API_KEY="$LITELLM_MASTER_KEY"

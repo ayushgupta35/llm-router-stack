@@ -17,15 +17,15 @@ local-first LiteLLM/Ollama workflow.
 ## Development workflow
 
 ```bash
-git clone https://github.com/ayushgupta35/llm-router-stack.git
-cd llm-router-stack
+git clone https://github.com/ayushgupta35/ollama-litellm-router.git
+cd ollama-litellm-router
 ./scripts/validate.sh
 ./scripts/check-secrets.sh
 git diff --check
 ```
 
 The repository checks are intentionally runnable without starting services or
-downloading model weights. If you test the live stack, keep generated files,
+downloading model weights. If you test the live router, keep generated files,
 credentials, logs, and databases outside tracked paths.
 
 ## Making changes
@@ -61,7 +61,7 @@ installation, rollback, security, or client compatibility.
 
 Before making a fork or repository public:
 
-- choose and add an explicit open-source license;
+- confirm the selected open-source license is present and referenced;
 - confirm `.env`, `.runtime/`, logs, databases, virtual environments, and model
   files are ignored and untracked;
 - run `scripts/validate.sh`, `scripts/check-secrets.sh`, and `git diff --check`;
@@ -71,6 +71,5 @@ Before making a fork or repository public:
 
 ## License
 
-No license is currently included in this repository. Until the maintainers
-choose one, contributors should assume that redistribution rights are not
-granted by default.
+Contributions to this repository are distributed under the
+[Apache License 2.0](LICENSE), subject to its terms.

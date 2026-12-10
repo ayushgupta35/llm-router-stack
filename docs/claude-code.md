@@ -2,7 +2,7 @@
 
 Claude Code uses Anthropic's Messages API rather than OpenAI Chat
 Completions. The LiteLLM proxy serves that Messages route at
-`http://localhost:4000/v1`, so Claude Code can use this stack without another
+`http://localhost:4000/v1`, so Claude Code can use this router without another
 gateway.
 
 ## Install
@@ -32,7 +32,7 @@ export ANTHROPIC_CUSTOM_MODEL_OPTION_NAME="LiteLLM auto"
 ```
 
 `LITELLM_MASTER_KEY` should be loaded from the ignored runtime `.env` at
-`~/llm-router-stack/.runtime/.env` created by the stack installer. Do not
+`~/ollama-litellm-router/.runtime/.env` created by the router installer. Do not
 copy the key into tracked repository files or commit a settings file containing
 it. Claude Code has no separate local provider catalog in this
 setup: the `ANTHROPIC_*` variables define its sole provider, and all effective
@@ -72,6 +72,6 @@ claude -p "Reply with exactly: OK"
 ```
 
 When `ANTHROPIC_API_KEY` is set, Claude Code uses the configured API endpoint;
-otherwise it may require an Anthropic account sign-in. The stack's `claude`
+otherwise it may require an Anthropic account sign-in. The router's `claude`
 wrapper preserves these variables and prewarms the registered LiteLLM `auto`
 model before handing off to the real CLI; see [prewarm.md](prewarm.md).

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# llm-router-stack prewarm wrapper
+# ollama-litellm-router prewarm wrapper
 CLIENT_NAME="$(basename -- "$0")"
 if [[ -n "${LITELLM_STACK_ROOT:-}" ]]; then
   STACK_ROOT="$LITELLM_STACK_ROOT"
+elif [[ -d "$HOME/ollama-litellm-router" ]]; then
+  STACK_ROOT="$HOME/ollama-litellm-router"
 elif [[ -d "$HOME/llm-router-stack" ]]; then
   STACK_ROOT="$HOME/llm-router-stack"
 else

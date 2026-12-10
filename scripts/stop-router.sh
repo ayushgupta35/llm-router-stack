@@ -21,8 +21,8 @@ command -v launchctl >/dev/null 2>&1 || {
   exit 1
 }
 
-# Only unload the Ollama agent owned by this stack. An app-managed
+# Only unload the Ollama agent owned by this router. An app-managed
 # com.ollama.ollama service is intentionally left alone.
 stop_if_loaded local.litellm.router
 stop_if_loaded local.ollama.serve
-echo "router and stack-owned Ollama service stopped"
+echo "router and router-managed Ollama service stopped"

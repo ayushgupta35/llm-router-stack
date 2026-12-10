@@ -6,6 +6,7 @@ required=(
   README.md
   CONTRIBUTING.md
   SECURITY.md
+  LICENSE
   dependencies.env
   .env.example
   .gitignore
@@ -74,9 +75,11 @@ grep -q 'Tracked files contain templates and scripts only' "$ROOT/docs/architect
 grep -q 'docs/prewarm.md' "$ROOT/README.md"
 grep -q 'docs/openrouter.md' "$ROOT/README.md"
 grep -q 'docs/lite-cli.md' "$ROOT/README.md"
-grep -q 'ayushgupta35/llm-router-stack' "$ROOT/README.md"
+grep -q 'ayushgupta35/ollama-litellm-router' "$ROOT/README.md"
 grep -q 'CONTRIBUTING.md' "$ROOT/README.md"
 grep -q 'SECURITY.md' "$ROOT/README.md"
+grep -q 'Apache License 2.0' "$ROOT/README.md"
+grep -q 'Copyright 2026 Ayush Gupta' "$ROOT/LICENSE"
 grep -q 'lite login --pkce' "$ROOT/docs/lite-cli.md"
 grep -q 'macOS Keychain' "$ROOT/docs/lite-cli.md"
 grep -q 'LITELLM_PROXY_API_KEY' "$ROOT/docs/lite-cli.md"

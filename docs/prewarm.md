@@ -1,6 +1,6 @@
 # Command-triggered model prewarm
 
-The stack installs wrappers for `opencode`, `claude`, and `hermes` in
+The router installs wrappers for `opencode`, `claude`, and `hermes` in
 `~/.local/bin`. The existing zprofile already places that directory before the
 client install directories; if it is not on `PATH`, add it before using the
 wrappers:
@@ -23,12 +23,12 @@ passed through unchanged after prewarm completes.
 ## Invocation flow
 
 Each wrapper invokes
-`~/llm-router-stack/.runtime/prewarm-model.sh` before `exec`ing the real
+`~/ollama-litellm-router/.runtime/prewarm-model.sh` before `exec`ing the real
 client:
 
 1. Check the existing LiteLLM and Ollama HTTP endpoints.
 2. If either endpoint is unavailable, inspect the current user's launchd
-   domain and kickstart only the existing managed service. If a stack-owned
+   domain and kickstart only the existing managed service. If a router-managed
    service is not loaded, bootstrap its generated plist first. No second
    daemon is started.
 3. Read the `auto` deployment from the generated LiteLLM config and verify that
@@ -47,7 +47,7 @@ one-off bypass.
 ## Secrets and client compatibility
 
 The helper uses `LITELLM_MASTER_KEY` from the existing environment or
-`~/llm-router-stack/.runtime/.env`. The key is placed in a private
+`~/ollama-litellm-router/.runtime/.env`. The key is placed in a private
 temporary curl config,
 not in curl arguments, logs, or successful wrapper output; the file is removed
 when the helper exits. The wrapper does not change `ANTHROPIC_BASE_URL`,
@@ -77,19 +77,19 @@ trade-off is less capacity for complex multi-step reasoning and code
 generation. Restore the 7B model with:
 
 ```bash
-~/llm-router-stack/.runtime/set-active-model.sh qwen2.5-coder:7b 12288
+~/ollama-litellm-router/.runtime/set-active-model.sh qwen2.5-coder:7b 12288
 ```
 
 Restore the original 14B model internally with:
 
 ```bash
-~/llm-router-stack/.runtime/set-active-model.sh qwen2.5-coder:14b 16384
+~/ollama-litellm-router/.runtime/set-active-model.sh qwen2.5-coder:14b 16384
 ```
 
 Switch back to the faster default with:
 
 ```bash
-~/llm-router-stack/.runtime/set-active-model.sh qwen2.5-coder:3b 12288
+~/ollama-litellm-router/.runtime/set-active-model.sh qwen2.5-coder:3b 12288
 ```
 
 Clients remain configured with `auto` in every case. The switch script changes

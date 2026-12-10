@@ -29,7 +29,7 @@ hermes config set model.api_key '${LITELLM_MASTER_KEY}'
 
 The key is referenced from the environment instead of being copied into the
 repository. Load `LITELLM_MASTER_KEY` from the runtime `.env` created by the
-stack installer before launching Hermes. `~/.hermes/config.yaml` should contain
+router installer before launching Hermes. `~/.hermes/config.yaml` should contain
 the `custom` provider, model `auto`, and the exact base URL above. For this
 local model, keep reasoning disabled and leave context-window discovery
 uncapped at the client. LiteLLM/Ollama enforce the deployed context:
@@ -107,7 +107,7 @@ model_catalog:
 The active Hermes profile has exactly one provider (`LiteLLM`) and the seven
 friendly model entries above. `auto` remains the default. Changing from the
 fast 3B model to a larger Ollama model is an internal LiteLLM change with
-`~/llm-router-stack/.runtime/set-active-model.sh`; it does not create an `auto-*` Hermes
+`~/ollama-litellm-router/.runtime/set-active-model.sh`; it does not create an `auto-*` Hermes
 choice.
 
 `model_catalog.excluded_providers` is Hermes' supported provider-picker
@@ -144,6 +144,6 @@ hermes --reasoning none -z "Reply with exactly: OK"
 ```
 
 Hermes sends OpenAI-compatible requests through LiteLLM; it does not start a
-second Ollama or LiteLLM service. The stack's `hermes` wrapper ensures the
+second Ollama or LiteLLM service. The router's `hermes` wrapper ensures the
 services are ready and prewarms `auto` before launching the real client; see
 [prewarm.md](prewarm.md).
