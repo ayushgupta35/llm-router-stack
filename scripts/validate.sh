@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 required=(
   README.md
+  assets/ollama-litellm-router.svg
   CONTRIBUTING.md
   SECURITY.md
   LICENSE
@@ -21,6 +22,7 @@ required=(
   docs/claude-code.md
   docs/hermes.md
   docs/retention.md
+  docs/discoverability.md
   deploy/launchd/local.ollama.serve.plist.template
   deploy/launchd/local.litellm.router.plist.template
   scripts/install.sh
@@ -77,6 +79,7 @@ grep -q 'Tracked files contain templates and scripts only' "$ROOT/docs/architect
 grep -q 'docs/prewarm.md' "$ROOT/README.md"
 grep -q 'docs/openrouter.md' "$ROOT/README.md"
 grep -q 'docs/lite-cli.md' "$ROOT/README.md"
+grep -q 'docs/discoverability.md' "$ROOT/README.md"
 grep -q 'ayushgupta35/ollama-litellm-router' "$ROOT/README.md"
 grep -q 'CONTRIBUTING.md' "$ROOT/README.md"
 grep -q 'SECURITY.md' "$ROOT/README.md"
@@ -102,6 +105,10 @@ grep -q 'Nemotron 3.5 Lightning (Free)' "$ROOT/config/config.example.yaml"
 grep -q 'GPT-OSS 120B' "$ROOT/config/config.example.yaml"
 grep -q 'Qwen3 8B Hivemind Instruct Q4_K_M (Imported)' "$ROOT/config/config.example.yaml"
 grep -q 'Qwen3 8B Hivemind Instruct Q4_K_M (Imported)' "$ROOT/docs/local-models.md"
+grep -q 'Qwen 2.5 Coder 7B Abliterated Q4_K_M' "$ROOT/README.md"
+grep -q 'Qwen3.5 9B Abliterated Q4_K_S' "$ROOT/README.md"
+grep -q 'Qwen 2.5 Coder 7B Abliterated Q4_K_M' "$ROOT/docs/opencode.md"
+grep -q 'Qwen3.5 9B Abliterated Q4_K_S' "$ROOT/docs/opencode.md"
 grep -q '25c95fbfe74e0fca6527076546033f68c79b879c5a2c0c9252e937c59f251c26' "$ROOT/scripts/import-qwen3-hivemind.sh"
 grep -q 'Qwen3 8B Hivemind Instruct Q4_K_M (Imported)' "$ROOT/scripts/import-qwen3-hivemind.sh"
 grep -q 'Gemini Hydrogen' "$ROOT/docs/openrouter.md"
