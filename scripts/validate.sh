@@ -37,7 +37,6 @@ required=(
   scripts/uninstall-wrappers.sh
   scripts/set-active-model.sh
   scripts/configure-openrouter.sh
-  scripts/import-qwen3-hivemind.sh
   scripts/check-secrets.sh
 )
 
@@ -103,14 +102,6 @@ grep -q 'DeepSeek V4.1 Flash 1017' "$ROOT/config/config.example.yaml"
 grep -q 'Claude Haiku 5.5' "$ROOT/config/config.example.yaml"
 grep -q 'Nemotron 3.5 Lightning (Free)' "$ROOT/config/config.example.yaml"
 grep -q 'GPT-OSS 120B' "$ROOT/config/config.example.yaml"
-grep -q 'Qwen3 8B Hivemind Instruct Q4_K_M (Imported)' "$ROOT/config/config.example.yaml"
-grep -q 'Qwen3 8B Hivemind Instruct Q4_K_M (Imported)' "$ROOT/docs/local-models.md"
-grep -q 'Qwen 2.5 Coder 7B Abliterated Q4_K_M' "$ROOT/README.md"
-grep -q 'Qwen3.5 9B Abliterated Q4_K_S' "$ROOT/README.md"
-grep -q 'Qwen 2.5 Coder 7B Abliterated Q4_K_M' "$ROOT/docs/opencode.md"
-grep -q 'Qwen3.5 9B Abliterated Q4_K_S' "$ROOT/docs/opencode.md"
-grep -q '25c95fbfe74e0fca6527076546033f68c79b879c5a2c0c9252e937c59f251c26' "$ROOT/scripts/import-qwen3-hivemind.sh"
-grep -q 'Qwen3 8B Hivemind Instruct Q4_K_M (Imported)' "$ROOT/scripts/import-qwen3-hivemind.sh"
 grep -q 'Gemini Hydrogen' "$ROOT/docs/openrouter.md"
 grep -q 'litellm_credential_name' "$ROOT/scripts/configure-openrouter.sh"
 grep -q '"discoverable": True' "$ROOT/scripts/configure-openrouter.sh"
@@ -125,9 +116,14 @@ grep -q '"model": "litellm/auto"' "$ROOT/docs/opencode.md"
 grep -q '"auto": {' "$ROOT/docs/opencode.md"
 grep -q '"enabled_providers": \["litellm"\]' "$ROOT/docs/opencode.md"
 grep -q 'ANTHROPIC_MODEL="auto"' "$ROOT/docs/claude-code.md"
-grep -q 'provider (`LiteLLM`) and the eight' "$ROOT/docs/hermes.md"
+grep -q 'provider (`LiteLLM`) and the seven' "$ROOT/docs/hermes.md"
 grep -q 'excluded_providers:' "$ROOT/docs/hermes.md"
 grep -q 'does not expose a supported user setting' "$ROOT/docs/claude-code.md"
+grep -qF '.runtime/model-cache/' "$ROOT/.gitignore"
+grep -qF '.runtime/imports/' "$ROOT/.gitignore"
+grep -qF '.runtime/model-files/' "$ROOT/.gitignore"
+grep -qF '*.gguf' "$ROOT/.gitignore"
+grep -qF '*.safetensors' "$ROOT/.gitignore"
 if grep -R -n -E 'auto-(3b|7b|14b)|local-qwen-coder' \
   "$ROOT/README.md" "$ROOT/config" "$ROOT/docs" "$ROOT/scripts" \
   --exclude='validate.sh' >/dev/null 2>&1; then

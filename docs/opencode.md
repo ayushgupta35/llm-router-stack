@@ -42,15 +42,6 @@ Create the user-level configuration file
         "Qwen 2.5 Coder 3B": {
           "name": "Local Ollama: Qwen 2.5 Coder 3B"
         },
-        "Qwen3 8B Hivemind Instruct Q4_K_M (Imported)": {
-          "name": "Local Ollama: Qwen3 8B Hivemind Instruct Q4_K_M (Imported)"
-        },
-        "Qwen 2.5 Coder 7B Abliterated Q4_K_M": {
-          "name": "Local Ollama: Qwen 2.5 Coder 7B Abliterated Q4_K_M"
-        },
-        "Qwen3.5 9B Abliterated Q4_K_S": {
-          "name": "Local Ollama: Qwen3.5 9B Abliterated Q4_K_S"
-        },
         "Amazon Ergo": {
           "name": "OpenRouter: Amazon Ergo"
         },
@@ -76,9 +67,8 @@ Create the user-level configuration file
 `enabled_providers` is an OpenCode catalog allowlist, not just a default
 selection. With the value above, built-in OpenCode free, Anthropic, OpenAI,
 and other provider entries are not selectable; `opencode models litellm`
-should print the ten entries above when the optional models are enabled in
-LiteLLM. The local GGUF entries are not direct providers and still call
-LiteLLM.
+should print the entries above. Additional local models may remain available
+in a user's local catalog without being part of this public template.
 
 Export `LITELLM_MASTER_KEY` from the runtime `.env` created by the router
 installer before starting OpenCode. Keep the value out of this repository and

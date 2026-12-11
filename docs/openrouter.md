@@ -44,11 +44,8 @@ names are the public IDs while raw provider/model IDs remain only in
 The policy is deliberately local-first:
 
 - `SIMPLE` and `MEDIUM` use `Qwen 2.5 Coder 3B`.
-- `COMPLEX` and `REASONING` use a LiteLLM pool containing
-  `Qwen 2.5 Coder 3B`, the optional imported
-  `Qwen3 8B Hivemind Instruct Q4_K_M (Imported)`, and all five registered
-  cloud names when the local import has been completed, selected by the configured
-  `simple-shuffle` strategy.
+- `COMPLEX` and `REASONING` use the configured LiteLLM local/cloud pool,
+  selected by the configured `simple-shuffle` strategy.
 - Classifier failure defaults to `Qwen 2.5 Coder 3B`.
 - A provider failure falls back to `Qwen 2.5 Coder 3B`.
 - Prompts containing `LITELLM CLOUD` or `LITELLM ESCALATE` explicitly enter the cloud-eligible `COMPLEX` tier.

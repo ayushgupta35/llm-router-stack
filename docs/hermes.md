@@ -104,7 +104,7 @@ model_catalog:
     - llamacpp
 ```
 
-The active Hermes profile has exactly one provider (`LiteLLM`) and the eight
+The active Hermes profile has exactly one provider (`LiteLLM`) and the seven
 friendly model entries above. `auto` remains the default. Changing from the
 fast 3B model to a larger Ollama model is an internal LiteLLM change with
 `~/ollama-litellm-router/.runtime/set-active-model.sh`; it does not create an `auto-*` Hermes
@@ -120,7 +120,6 @@ The model choices are:
 ```text
 auto
 Qwen 2.5 Coder 3B
-Qwen3 8B Hivemind Instruct Q4_K_M (Imported)
 Amazon Ergo
 DeepSeek V4.1 Flash 1017
 Claude Haiku 5.5

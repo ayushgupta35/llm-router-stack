@@ -12,9 +12,13 @@ logs/
 *.db
 *.plist
 !deploy/launchd/*.template
+# Local model downloads and generated import/build inputs.
 *.gguf
 *.safetensors
 *.bin
+.runtime/model-cache/
+.runtime/imports/
+.runtime/model-files/
 ollama-models/
 model-cache/
 .DS_Store

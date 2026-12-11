@@ -68,9 +68,6 @@ live runtime may expose only the models that have been installed or enabled.
 |---|---|---|
 | `auto` | LiteLLM automatic routing | Default; always present |
 | `Qwen 2.5 Coder 3B` | Local Ollama | Default local deployment |
-| `Qwen3 8B Hivemind Instruct Q4_K_M (Imported)` | Local Ollama | Optional pinned GGUF import |
-| `Qwen 2.5 Coder 7B Abliterated Q4_K_M` | Local Ollama | Optional local GGUF import |
-| `Qwen3.5 9B Abliterated Q4_K_S` | Local Ollama | Optional local GGUF import |
 | `Amazon Ergo` | OpenRouter | Optional cloud onboarding |
 | `DeepSeek V4.1 Flash 1017` | OpenRouter | Optional cloud onboarding |
 | `Claude Haiku 5.5` | OpenRouter | Optional cloud onboarding |
@@ -79,7 +76,8 @@ live runtime may expose only the models that have been installed or enabled.
 
 Clients use these friendly IDs and never need raw Ollama tags or an
 OpenRouter credential. See [docs/local-models.md](docs/local-models.md) for
-local imports and [docs/openrouter.md](docs/openrouter.md) for cloud setup.
+generic local imports and [docs/openrouter.md](docs/openrouter.md) for cloud
+setup.
 
 ## Supported clients
 
