@@ -163,6 +163,7 @@ The public contract is intentionally small:
 
 - `auto`: local-first automatic routing.
 - `Qwen 2.5 Coder 3B`: the default local alias after cloud onboarding.
+- `Qwen3 8B Hivemind Instruct Q4_K_M (Imported)`: optional local GGUF import.
 - `Amazon Ergo`
 - `DeepSeek V4.1 Flash 1017`
 - `Claude Haiku 5.5`
@@ -172,6 +173,16 @@ The public contract is intentionally small:
 The five cloud aliases are available only after the opt-in OpenRouter setup.
 Underlying Ollama and OpenRouter ids remain in LiteLLM configuration; clients
 do not need provider credentials or raw upstream ids.
+
+To import the optional Qwen3 local model from its pinned public Hugging Face
+GGUF and add it to the explicit catalog and complexity router pool:
+
+```bash
+./scripts/import-qwen3-hivemind.sh
+```
+
+The import is documented in [docs/local-models.md](docs/local-models.md). The
+GGUF is downloaded only into ignored runtime storage; it is never committed.
 
 Change the private local deployment behind `auto` without changing clients:
 

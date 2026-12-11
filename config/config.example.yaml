@@ -6,6 +6,19 @@
 # defaults it to the friendly public name `Qwen 2.5 Coder 3B`; LiteLLM keeps the
 # raw Ollama tag only in litellm_params.model.
 # The installer default raw Ollama tag is qwen2.5-coder:3b.
+# The optional imported Qwen3 model is intentionally not enabled here because
+# its 4.67 GB GGUF is downloaded into ignored runtime storage. Run
+# scripts/import-qwen3-hivemind.sh after installation to add this entry and,
+# when the complexity router is active, include it in the complex/reasoning
+# local pool:
+#
+#   model_name: Qwen3 8B Hivemind Instruct Q4_K_M (Imported)
+#   litellm_params:
+#     model: ollama_chat/qwen3-hivemind-q4km:imported
+#     api_base: http://127.0.0.1:11434
+#     num_ctx: 12288
+#     input_cost_per_token: 0
+#     output_cost_per_token: 0
 
 model_list:
   - model_name: auto

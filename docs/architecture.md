@@ -26,7 +26,10 @@ the client appends `/v1/messages`.
 The public model id is `auto`. In the base configuration it maps to
 `ollama_chat/<OLLAMA_MODEL>` at the local Ollama endpoint. Optional OpenRouter
 onboarding replaces that single route with LiteLLM's heuristic complexity
-router:
+router. The optional imported local alias
+`Qwen3 8B Hivemind Instruct Q4_K_M (Imported)` is added to the
+complex/reasoning local pool by `scripts/import-qwen3-hivemind.sh`; simple and
+medium requests continue using the default local model.
 
 - simple and medium requests use the local deployment;
 - complex and reasoning requests use the configured local/cloud pool;
@@ -35,6 +38,8 @@ router:
 
 The five friendly cloud aliases remain independently callable after
 onboarding. Their OpenRouter credential stays in LiteLLM's credential store.
+The imported Qwen3 alias is independently callable through LiteLLM and uses
+zero local pricing.
 
 ## Runtime boundaries
 

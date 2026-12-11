@@ -5,7 +5,7 @@ proxy. It exposes one LiteLLM provider with three labeled groups: LiteLLM
 auto, local Ollama, and OpenRouter. Every choice still calls localhost
 LiteLLM; the OpenRouter credential remains server-side.
 The `provider` object intentionally contains exactly one provider (`litellm`)
-with the seven friendly model entries shown below; do not add direct Ollama,
+with the eight friendly model entries shown below; do not add direct Ollama,
 OpenRouter, or underlying-model providers here.
 
 ## Install
@@ -42,6 +42,9 @@ Create the user-level configuration file
         "Qwen 2.5 Coder 3B": {
           "name": "Local Ollama: Qwen 2.5 Coder 3B"
         },
+        "Qwen3 8B Hivemind Instruct Q4_K_M (Imported)": {
+          "name": "Local Ollama: Qwen3 8B Hivemind Instruct Q4_K_M (Imported)"
+        },
         "Amazon Ergo": {
           "name": "OpenRouter: Amazon Ergo"
         },
@@ -67,7 +70,9 @@ Create the user-level configuration file
 `enabled_providers` is an OpenCode catalog allowlist, not just a default
 selection. With the value above, built-in OpenCode free, Anthropic, OpenAI,
 and other provider entries are not selectable; `opencode models litellm`
-should print the seven entries above.
+should print the eight entries above. The imported Qwen3 entry is available
+after running `scripts/import-qwen3-hivemind.sh`; it is not a direct provider
+and still calls LiteLLM.
 
 Export `LITELLM_MASTER_KEY` from the runtime `.env` created by the router
 installer before starting OpenCode. Keep the value out of this repository and

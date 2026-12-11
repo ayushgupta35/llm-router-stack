@@ -44,8 +44,10 @@ names are the public IDs while raw provider/model IDs remain only in
 The policy is deliberately local-first:
 
 - `SIMPLE` and `MEDIUM` use `Qwen 2.5 Coder 3B`.
-- `COMPLEX` and `REASONING` use a LiteLLM pool containing `Qwen 2.5 Coder 3B`
-  and all five registered cloud names, selected by the configured
+- `COMPLEX` and `REASONING` use a LiteLLM pool containing
+  `Qwen 2.5 Coder 3B`, the optional imported
+  `Qwen3 8B Hivemind Instruct Q4_K_M (Imported)`, and all five registered
+  cloud names when the local import has been completed, selected by the configured
   `simple-shuffle` strategy.
 - Classifier failure defaults to `Qwen 2.5 Coder 3B`.
 - A provider failure falls back to `Qwen 2.5 Coder 3B`.
@@ -80,8 +82,9 @@ curl http://127.0.0.1:4000/v1/models
 ```
 
 The authenticated `/v1/models` catalog should expose `auto`, `Qwen 2.5 Coder 3B`,
-and the five explicit friendly names. Direct calls to those names use the existing `OpenRouter`
-credential and should be tested with a harmless minimal completion.
+the imported Qwen3 alias when installed, and the five explicit cloud names.
+Direct calls to those names use the existing `OpenRouter` credential and should
+be tested with a harmless minimal completion.
 
 Before changing the runtime file, the script creates
 `~/ollama-litellm-router/.runtime/config.yaml.bak-openrouter`. To restore the previous local

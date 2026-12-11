@@ -23,6 +23,7 @@ LiteLLM/OpenAI-compatible provider settings:
 ```text
 auto
 Qwen 2.5 Coder 3B
+Qwen3 8B Hivemind Instruct Q4_K_M (Imported)
 Amazon Ergo
 DeepSeek V4.1 Flash 1017
 Claude Haiku 5.5

@@ -50,7 +50,8 @@ model, pass one of the registered friendly names directly:
 claude --model "Amazon Ergo" -p "Reply with exactly: OK"
 ```
 
-The supported explicit values are `Qwen 2.5 Coder 3B`, `Amazon Ergo`,
+The supported explicit values are `Qwen 2.5 Coder 3B`,
+`Qwen3 8B Hivemind Instruct Q4_K_M (Imported)`, `Amazon Ergo`,
 `DeepSeek V4.1 Flash 1017`, `Claude Haiku 5.5`, `Nemotron 3.5 Lightning
 (Free)`, and `GPT-OSS 120B`. Do not edit the installed Claude Code bundle;
 upgrades would replace unsupported changes.
