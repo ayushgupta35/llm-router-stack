@@ -7,6 +7,7 @@ flowchart LR
     Hermes[Hermes] -->|OpenAI-compatible /v1| L
     Claude[Claude Code] -->|Anthropic Messages| L
     Lite[Lite CLI / Codex] -->|authenticated API| L
+    A[Adaptive policy hook] -. route + context shaping .-> L
     W[client wrappers] -->|service checks + prewarm| L
     L -->|ollama_chat| O[Ollama]
     O --> M[Selected local model]
@@ -28,6 +29,12 @@ The public model id is `auto`. In the base configuration it maps to
 onboarding replaces that single route with LiteLLM's heuristic complexity
 router. Additional local models can be registered in ignored runtime
 configuration without changing the public `auto` contract.
+
+The optional adaptive policy hook runs before the provider call. It may
+preserve `auto`, select a configured safe alias under memory pressure, stabilize
+reusable prefixes, and compact stale context. It does not collect usage
+metrics or replace LiteLLM's token/cost observability. See
+[adaptive.md](adaptive.md).
 
 - simple and medium requests use the local deployment;
 - complex and reasoning requests use the configured local/cloud pool;

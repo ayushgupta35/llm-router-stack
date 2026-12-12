@@ -107,7 +107,10 @@ cp "$REPO_ROOT/scripts/start-router.sh" "$RUNTIME_DIR/start-router.sh"
 cp "$REPO_ROOT/scripts/stop-router.sh" "$RUNTIME_DIR/stop-router.sh"
 cp "$REPO_ROOT/scripts/status.sh" "$RUNTIME_DIR/status.sh"
 cp "$REPO_ROOT/scripts/set-active-model.sh" "$RUNTIME_DIR/set-active-model.sh"
+cp "$REPO_ROOT/scripts/adaptive_policy.py" "$RUNTIME_DIR/adaptive_policy.py"
 chmod 700 "$RUNTIME_DIR"/*.sh
+chmod 700 "$RUNTIME_DIR/adaptive_policy.py"
+LITELLM_RUNTIME_DIR="$RUNTIME_DIR" "$REPO_ROOT/scripts/enable-adaptive.sh"
 
 render_template() {
   local source="$1"

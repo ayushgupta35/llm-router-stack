@@ -1,0 +1,120 @@
+# Adaptive policy layer
+
+The project adds a small policy layer around LiteLLM's existing proxy. LiteLLM
+still owns provider calls, retries, authentication, token accounting, spend
+records, and cost calculation. This layer does **not** create dashboards,
+duplicate metrics, or persist request/response bodies.
+
+## What it does
+
+### Hardware-aware routing
+
+The pre-call hook reads macOS memory availability and pressure, the current
+Ollama `/api/ps` residency list, and a lightweight request profile:
+
+- short conversational requests are `simple`;
+- longer, code-heavy, tool-heavy, or multi-step requests are `medium` or
+  `complex`;
+- `adaptive_privacy=local` prevents this layer from selecting a cloud alias;
+- under critical memory pressure, complex requests use a configured cloud alias
+  only when cloud routing is explicitly allowed; otherwise the local fallback
+  is retained;
+- when no safe alternative is registered, the request remains `auto` and
+  LiteLLM's normal router is unchanged.
+
+The decision is explainable without exposing prompt content. Set
+`LITELLM_ADAPTIVE_EXPLAIN=1` for a concise local stderr line, or inspect a
+request without sending it:
+
+```bash
+python3 scripts/adaptive_policy.py route --config .runtime/config.yaml <<'JSON'
+{"model":"auto","messages":[{"role":"user","content":"Reply with exactly: OK"}]}
+JSON
+```
+
+The callback is enabled by the generated runtime launcher. Set
+`LITELLM_ADAPTIVE_ENABLED=0` in the runtime `.env` to restore LiteLLM-only
+routing. Existing installations can enable the hook without reinstalling
+dependencies:
+
+```bash
+./scripts/enable-adaptive.sh
+./scripts/enable-adaptive.sh --restart
+```
+
+## Agent-aware prefix cache
+
+The callback canonicalizes reusable `system`/`developer` prefixes and tool
+schemas so repeated requests have stable serialized prefixes for Ollama's
+provider-side prefix reuse. The default cache is process-local memory. It
+stores no raw request on disk.
+
+Controls:
+
+| Variable | Default | Behavior |
+|---|---:|---|
+| `LITELLM_ADAPTIVE_CACHE_MODE` | `memory` | `off`, `memory`, or `metadata`; metadata stores only hashes/timestamps |
+| `LITELLM_ADAPTIVE_CACHE_TTL_SECONDS` | `1800` | Expiry for reusable prefixes |
+| `LITELLM_ADAPTIVE_CACHE_MAX_ENTRIES` | `64` | Per-process bounded entry count |
+| `LITELLM_ADAPTIVE_NAMESPACE` | `default` | Privacy boundary for an agent/repository context |
+
+Use a distinct namespace when switching repositories or identities. Changing
+`LITELLM_ADAPTIVE_POLICY_VERSION` invalidates the process cache. The layer does
+not claim to replace provider-native prompt caching or a client's own context
+management.
+
+## Code-context optimization
+
+Before LiteLLM sends a request, the hook:
+
+1. removes exact duplicate tool outputs;
+2. canonicalizes stable tool schemas;
+3. protects system/developer instructions, recent turns, tool calls,
+   decisions, and code/file-change messages;
+4. compacts only stale unprotected turns when an approximate model-aware
+   character budget is exceeded.
+
+The compaction marker says that earlier context was omitted. If protected
+content alone exceeds the provider's context window, it is retained rather
+than silently deleting a decision or code change. LiteLLM and the model remain
+authoritative for exact token limits.
+
+Set `LITELLM_ADAPTIVE_CONTEXT_TOKENS` to tune the conservative input budget.
+This is an approximate guard, not a replacement for model tokenization.
+
+## Adaptive prewarming
+
+The existing client wrappers continue to prewarm only the registered local
+Ollama deployment. The adaptive plan adds two safeguards:
+
+- if the most recent policy decision was a cloud route, skip an unnecessary
+  local model load for the next short window;
+- under critical memory pressure, skip prewarming; optionally unload the
+  registered model only when `LITELLM_ADAPTIVE_UNLOAD_ON_PRESSURE=1`.
+
+Unloading is opt-in because it intentionally makes the next local request
+cold. The plan stores only the last selected model, route kind, client name,
+complexity class, privacy mode, and timestamp in ignored runtime state:
+
+```bash
+python3 scripts/adaptive_policy.py prewarm-plan \
+  --config .runtime/config.yaml \
+  --state .runtime/adaptive-state.json \
+  --registered-model qwen2.5-coder:3b \
+  --json
+```
+
+No model is permanently pinned by this feature. The existing bounded
+`LITELLM_PREWARM_KEEP_ALIVE` still controls local residency.
+
+## Privacy and limitations
+
+- Cloud selection is disabled by default and is opt-in through
+  `LITELLM_ADAPTIVE_ALLOW_CLOUD=1`. Set `adaptive_privacy=local` in request
+  metadata to force a request to stay local even after that opt-in.
+- The layer does not inspect repository files itself and does not persist
+  prompt text, tool output, tokens, prices, or responses.
+- It cannot recover context that a client has already omitted.
+- Client-native context and tool serialization remain authoritative.
+- The hook is a policy convenience, not a benchmark, telemetry system, or
+  replacement for LiteLLM observability.

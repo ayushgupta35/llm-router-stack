@@ -8,6 +8,8 @@ LITELLM_BASE_URL="${LITELLM_BASE_URL:-http://127.0.0.1:4000}"
 OLLAMA_BASE_URL="${OLLAMA_BASE_URL:-http://127.0.0.1:11434}"
 KEEP_ALIVE="${LITELLM_PREWARM_KEEP_ALIVE:-4h}"
 READY_TIMEOUT="${LITELLM_PREWARM_TIMEOUT_SECONDS:-90}"
+ADAPTIVE_POLICY="${RUNTIME_DIR}/adaptive_policy.py"
+ADAPTIVE_STATE="${LITELLM_ADAPTIVE_STATE:-$RUNTIME_DIR/adaptive-state.json}"
 UID_="$(id -u)"
 GUI_DOMAIN="gui/$UID_"
 
@@ -199,6 +201,32 @@ EOF
   fi
 }
 
+adaptive_plan() {
+  [[ -x "$(command -v python3)" ]] || return 0
+  [[ -r "$ADAPTIVE_POLICY" ]] || return 0
+  python3 "$ADAPTIVE_POLICY" prewarm-plan \
+    --config "$RUNTIME_DIR/config.yaml" \
+    --state "$ADAPTIVE_STATE" \
+    --registered-model "$REGISTERED_MODEL" \
+    --json
+}
+
+unload_registered_model() {
+  local curl_config="$1"
+  cat >"$curl_config" <<EOF
+url = "$OLLAMA_BASE_URL/api/generate"
+request = "POST"
+header = "Content-Type: application/json"
+data = "{\"model\":\"$REGISTERED_MODEL\",\"keep_alive\":0,\"prompt\":\"\"}"
+connect-timeout = 3
+max-time = 10
+silent
+show-error
+EOF
+  curl --config "$curl_config" >/dev/null 2>&1 ||
+    die "adaptive memory-pressure unload failed for $REGISTERED_MODEL"
+}
+
 require_command curl
 require_command launchctl
 require_command python3
@@ -224,6 +252,32 @@ json_has_model "$TAGS_FILE" "$REGISTERED_MODEL" ||
 if curl -fsS --max-time 3 "$OLLAMA_BASE_URL/api/ps" >"$PS_FILE" 2>/dev/null &&
   model_loaded "$PS_FILE" "$REGISTERED_MODEL"; then
   exit 0
+fi
+
+PLAN_FILE="$TEMP_DIR/adaptive-plan.json"
+if adaptive_plan >"$PLAN_FILE" 2>/dev/null; then
+  PLAN_ACTION="$(python3 - "$PLAN_FILE" <<'PY'
+import json
+import sys
+
+try:
+    payload = json.load(open(sys.argv[1], encoding="utf-8"))
+except (OSError, ValueError):
+    raise SystemExit(1)
+print(payload.get("action", "prewarm"))
+PY
+  )" || PLAN_ACTION="prewarm"
+  case "$PLAN_ACTION" in
+    skip)
+      exit 0
+      ;;
+    unload)
+      unload_registered_model "$TEMP_DIR/unload.conf"
+      exit 0
+      ;;
+    prewarm) ;;
+    *) die "adaptive prewarm returned an invalid action: $PLAN_ACTION" ;;
+  esac
 fi
 
 read_master_key

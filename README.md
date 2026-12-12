@@ -32,6 +32,7 @@ records. The default client-facing model is `auto`.
 |---|---|
 | Local-first gateway | Ollama inference behind LiteLLM at `localhost:4000` |
 | Automatic routing | `auto` selects a local model and can use configured cloud fallbacks |
+| Adaptive policy | Hardware-aware routing, bounded prefix reuse, context shaping, and safe prewarm decisions |
 | Client compatibility | OpenCode, Claude Code, Hermes, Cline/VS Code, and Lite CLI |
 | macOS operations | launchd-managed services, safe restarts, and no duplicate daemons |
 | Low-latency sessions | command-triggered prewarming before supported CLIs start |
@@ -57,7 +58,9 @@ OpenRouter onboarding script enables LiteLLM's heuristic complexity router:
 simple and medium requests stay local, while complex or reasoning requests
 can use the configured local/cloud pool. Cloud credentials remain server-side.
 See [docs/architecture.md](docs/architecture.md) and
-[docs/openrouter.md](docs/openrouter.md).
+[docs/openrouter.md](docs/openrouter.md). The optional policy layer is
+described in [docs/adaptive.md](docs/adaptive.md); LiteLLM remains the only
+source of token, cost, and usage observability.
 
 ## Model catalog
 
@@ -152,6 +155,8 @@ issues.
 - `scripts/` contains installation, lifecycle, prewarm, import, and validation
   tools.
 - `docs/` contains client, routing, retention, and operational guides.
+- `docs/adaptive.md` documents the opt-in privacy controls and adaptive
+  decision layer around LiteLLM.
 - `.runtime/` is ignored generated state: environment files, virtualenv,
   rendered configuration, launchd plists, logs, backups, and transient data.
 - Ollama model storage and PostgreSQL data remain outside Git.

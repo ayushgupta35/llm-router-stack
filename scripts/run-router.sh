@@ -45,4 +45,9 @@ set -a
 . ./.env
 set +a
 
+export PYTHONPATH="$RUNTIME_DIR${PYTHONPATH:+:$PYTHONPATH}"
+export LITELLM_ADAPTIVE_CONFIG="${LITELLM_ADAPTIVE_CONFIG:-$RUNTIME_DIR/config.yaml}"
+export LITELLM_ADAPTIVE_STATE="${LITELLM_ADAPTIVE_STATE:-$RUNTIME_DIR/adaptive-state.json}"
+export LITELLM_ADAPTIVE_ENABLED="${LITELLM_ADAPTIVE_ENABLED:-1}"
+
 exec .venv/bin/litellm --config config.yaml --host 127.0.0.1 --port 4000

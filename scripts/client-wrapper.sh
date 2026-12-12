@@ -30,4 +30,5 @@ if [[ "${LITELLM_PREWARM_SKIP:-0}" != "1" ]]; then
   "$RUNTIME_DIR/prewarm-model.sh"
 fi
 
+export LITELLM_ADAPTIVE_CLIENT="$CLIENT_NAME"
 exec "$REAL_BIN" "$@"

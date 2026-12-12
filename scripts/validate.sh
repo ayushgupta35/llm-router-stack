@@ -14,6 +14,7 @@ required=(
   requirements.txt
   config/config.example.yaml
   docs/architecture.md
+  docs/adaptive.md
   docs/local-models.md
   docs/lite-cli.md
   docs/openrouter.md
@@ -32,6 +33,7 @@ required=(
   scripts/status.sh
   scripts/uninstall.sh
   scripts/prewarm-model.sh
+  scripts/enable-adaptive.sh
   scripts/client-wrapper.sh
   scripts/install-wrappers.sh
   scripts/uninstall-wrappers.sh
@@ -76,6 +78,7 @@ grep -q 'localhost:4000/v1' "$ROOT/docs/claude-code.md"
 grep -q 'localhost:4000/v1' "$ROOT/docs/hermes.md"
 grep -q 'Tracked files contain templates and scripts only' "$ROOT/docs/architecture.md"
 grep -q 'docs/prewarm.md' "$ROOT/README.md"
+grep -q 'docs/adaptive.md' "$ROOT/README.md"
 grep -q 'docs/openrouter.md' "$ROOT/README.md"
 grep -q 'docs/lite-cli.md' "$ROOT/README.md"
 grep -q 'docs/discoverability.md' "$ROOT/README.md"
@@ -124,6 +127,10 @@ grep -qF '.runtime/imports/' "$ROOT/.gitignore"
 grep -qF '.runtime/model-files/' "$ROOT/.gitignore"
 grep -qF '*.gguf' "$ROOT/.gitignore"
 grep -qF '*.safetensors' "$ROOT/.gitignore"
+grep -q 'adaptive_policy.proxy_handler_instance' "$ROOT/config/config.example.yaml"
+grep -q 'LITELLM_ADAPTIVE_ENABLED' "$ROOT/.env.example"
+grep -q 'async_pre_call_hook' "$ROOT/scripts/adaptive_policy.py"
+grep -q 'LITELLM_ADAPTIVE_UNLOAD_ON_PRESSURE' "$ROOT/docs/adaptive.md"
 if grep -R -n -E 'auto-(3b|7b|14b)|local-qwen-coder' \
   "$ROOT/README.md" "$ROOT/config" "$ROOT/docs" "$ROOT/scripts" \
   --exclude='validate.sh' >/dev/null 2>&1; then
